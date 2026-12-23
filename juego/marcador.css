@@ -1,0 +1,97 @@
+/* El marcador del show (marcador.js). Vive en la franja de arriba que deja libre hud.lugar: 72 px en la compu y 48 en el celu
+   (desde max(10px, área segura), o 6 px con el celu acostado). Nada de blur ni sombras animadas: solo se anima transform y opacity. */
+.mq-donde { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.mq-donde[hidden] { display: none; }
+
+.mq { position: absolute; top: max(10px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+  height: 66px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 250px) minmax(0, 1fr); gap: 10px;
+  font-family: Fredoka, sans-serif; color: var(--crema, #fff6e6); line-height: 1; }
+.mq-lado { display: flex; gap: 8px; min-width: 0; }
+.mq-der { justify-content: flex-end; }
+
+/* La caja de cada una */
+.mq-caja { container-type: inline-size; position: relative; flex: 0 1 290px; min-width: 0; display: flex; align-items: center; gap: 9px;
+  padding: 0 12px 0 7px; border: 3px solid var(--c); border-radius: 16px; background: #1a1436db; }
+.mq-cara { flex: none; width: 46px; height: 46px; border-radius: 50%; }
+.mq-texto { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mq-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c); font-size: 16px; font-weight: 700; }
+.mq-puntos { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.mq-hace { margin-left: auto; flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.mq-caja:not(.canta):not(.baila) .mq-hace { display: none; }
+.mq-icono svg { display: block; width: 26px; height: 26px; fill: currentColor; }
+.mq-que { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.mq-caja.baila .mq-hace { color: var(--c); opacity: .85; }
+
+/* Quien canta: la caja entera de su color, el micrófono y unas barritas que se mueven */
+.mq-caja.canta { background: var(--c); color: #1a1436; }
+.mq-caja.canta .mq-nombre { color: #1a1436; }
+.mq-eq { display: none; gap: 2px; height: 10px; align-items: flex-end; }
+.mq-eq i { display: block; width: 4px; height: 10px; border-radius: 2px; background: currentColor; transform-origin: bottom; animation: mq-eq .5s ease-in-out infinite alternate; }
+.mq-eq i:nth-child(2) { animation-delay: -.2s; } .mq-eq i:nth-child(3) { animation-delay: -.35s; }
+.mq-caja.canta .mq-eq { display: flex; }
+.mq-caja.canta .mq-que { display: none; }
+@keyframes mq-eq { from { transform: scaleY(.25); } to { transform: none; } }
+
+/* Quien va ganando: una corona al lado del nombre (con empate, todas las empatadas) */
+.mq-corona { display: none; width: 1.2em; height: .9em; margin: 0 .2em 0 0; vertical-align: -.05em; fill: #ffcf5a; stroke: #1a1436; stroke-width: 2.2; stroke-linejoin: round; }
+.mq-caja.gana .mq-corona { display: inline-block; animation: mq-corona .35s ease-out; }
+@keyframes mq-corona { from { transform: translateY(-40%) scale(.4); opacity: 0; } }
+
+/* Las palabras («¡Perfecto!»), encima de la caja de cada una */
+.mq-palabra { position: absolute; inset: -3px; display: grid; place-items: center; padding: 0 6px; border-radius: 16px; opacity: 0;
+  font-size: clamp(14px, 15cqi, 30px); font-weight: 700; line-height: 1; text-align: center; text-wrap: balance; overflow: hidden; }
+
+/* El público */
+.mq-publico { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; justify-content: center; column-gap: 6px; row-gap: 7px; padding: 0 14px;
+  border-radius: 16px; background: #1a1436db; font-size: 15px; font-weight: 600; }
+.mq-publico b { font-weight: 700; }
+.mq-publico i { flex: 1 1 100%; display: block; height: 14px; border-radius: 7px; background: #0c0820; overflow: hidden; }
+.mq-publico em { display: block; height: 100%; border-radius: 7px; background: #58d08a; transform-origin: left; transform: scaleX(.5); transition: transform .3s; }
+.mq-publico.frio em { background: #ff5f57; } .mq-publico.frio b { color: #ff8a84; }
+.mq-publico.tibio em { background: #ffc94d; } .mq-publico.tibio b { color: #ffd46e; }
+.mq-publico.fuego b { color: #6fe0a0; }
+
+/* Cajas angostas (muchas jugadoras o pantalla chica): primero se va el texto de lo que hace, después la cara */
+@container (max-width: 175px) { .mq-que { display: none; } .mq-puntos { font-size: 26px; } }
+@container (max-width: 128px) { .mq-cara { display: none; } }
+@container (max-width: 100px) { .mq-caja.baila .mq-hace { display: none; } .mq-icono svg { width: 18px; height: 18px; } .mq-puntos { font-size: 19px; } .mq-nombre { font-size: 12px; } }
+
+/* Parado: todas en fila y el público, una barrita abajo */
+@media (orientation: portrait) {
+  .mq { height: 70px; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) 8px; gap: 4px 6px; }
+  .mq[data-n="1"] { --n: 1; } .mq[data-n="2"] { --n: 2; } .mq[data-n="3"] { --n: 3; } .mq[data-n="4"] { --n: 4; }
+  .mq-lado { display: contents; }
+  .mq-publico { grid-row: 2; grid-column: 1 / -1; padding: 0; background: none; }
+  .mq-publico span, .mq-publico b { display: none; }
+  .mq-publico i { height: 100%; border-radius: 4px; box-shadow: 0 0 0 2px #1a1436db; }
+  .mq-caja { padding-right: 8px; }
+}
+
+/* Celu (lo chico de la pantalla, menos de 500 px): 48 px en total */
+@media (max-height: 499.98px), (max-width: 499.98px) {
+  .mq { height: 44px; gap: 8px; }
+  .mq-lado { gap: 6px; }
+  .mq-caja { gap: 6px; padding: 0 8px 0 4px; border-radius: 13px; }
+  .mq-cara { width: 32px; height: 32px; }
+  .mq-texto { gap: 1px; }
+  .mq-nombre { font-size: 13px; }
+  .mq-puntos { font-size: 22px; }
+  .mq-icono svg { width: 21px; height: 21px; }
+  .mq-que { font-size: 10px; }
+  .mq-palabra { border-radius: 13px; font-size: clamp(13px, 14cqi, 22px); }
+  .mq-publico { font-size: 13px; row-gap: 4px; padding: 0 10px; border-radius: 13px; }
+  .mq-publico i { height: 10px; }
+}
+@media (max-height: 499.98px) and (orientation: landscape) { .mq { top: max(6px, env(safe-area-inset-top)); grid-template-columns: minmax(0, 1fr) minmax(120px, 210px) minmax(0, 1fr); } }
+@media (max-width: 499.98px) and (orientation: portrait) {
+  .mq { height: 46px; grid-template-rows: minmax(0, 1fr) 6px; row-gap: 3px; }
+  .mq-caja { border-width: 2px; padding: 0 5px 0 3px; border-radius: 11px; }
+  .mq-texto { gap: 0; }
+  .mq-cara { width: 27px; height: 27px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mq-eq i { animation: none; }
+  .mq-caja.gana .mq-corona { animation: none; }
+  .mq-publico em { transition: none; }
+}

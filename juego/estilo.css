@@ -1,0 +1,91 @@
+@font-face { font-family: Fredoka; src: url(../comun/fuentes/Fredoka.ttf); font-weight: 300 700; font-display: block; }
+:root { --noche: #1a1436; --panel: #221a47f0; --crema: #fff6e6; --tenue: #c3b9e6; --rojo: #d8323c; --oro: #ffcf5a; --violeta: #a97bf0; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--noche); color: var(--crema); font-family: Fredoka, system-ui, sans-serif; overflow: hidden; user-select: none; -webkit-user-select: none; }
+#mundo, #mundo canvas, #hud { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#hud { pointer-events: none; }
+
+button { font: 600 20px Fredoka, sans-serif; color: #fff; background: var(--rojo); border: 0; border-radius: 14px; padding: 13px 24px; cursor: pointer; }
+button:hover { background: #e5444e; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+button:disabled { opacity: .65; cursor: default; }
+button.suave { background: #3d3173; }
+button.suave:hover { background: #4b3d8a; }
+
+.pantalla { position: fixed; inset: 0; margin: auto; width: min(680px, calc(100vw - 28px)); height: fit-content; max-height: calc(100dvh - 24px); overflow-y: auto; background: var(--panel); border-radius: 22px; padding: 22px 26px; font-size: 18px; line-height: 1.4; }
+.pantalla.abajo { margin-bottom: max(18px, env(safe-area-inset-bottom)); }
+#quienes, #records { width: min(1000px, calc(100vw - 28px)); }
+@media (min-width: 900px) and (max-height: 900px) { #quienes .sk-grilla { grid-template-columns: repeat(6, minmax(0, 1fr)); } }        /* los seis en una fila: en dos no entran */
+#titulo { text-align: center; }
+h1 { margin: 0; font-size: clamp(38px, 8vmin, 72px); line-height: 1; font-weight: 700; }
+#titulo p { margin: 8px 0 16px; font-size: 20px; }
+h2 { margin: 0 0 10px; font-size: 25px; line-height: 1.15; text-wrap: balance; }
+h2:not(:first-child) { margin-top: 16px; }
+.fila { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.linea { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0; }
+.linea button { padding: 8px 16px; font-size: 17px; }
+input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--oro); }
+.opciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.opciones button { flex: 1 1 170px; background: #33286a; text-align: left; padding: 12px 16px; border: 3px solid transparent; }
+.opciones button:hover { background: #3e317d; }
+.opciones button.elegido { border-color: var(--oro); background: #44368c; }
+.opciones b { display: block; font-size: 19px; }
+.opciones small { font-size: 15px; font-weight: 400; color: var(--tenue); }
+.opciones.chicas { margin-top: 10px; }
+.opciones.chicas button { text-align: center; padding: 9px; }
+#reparto button { flex-basis: 132px; padding: 9px 4px; }          /* los cuatro en una fila; con el celu parado, de a dos */
+.grande { width: 100%; margin-top: 14px; font-size: 23px; position: sticky; bottom: 0; box-shadow: 0 0 0 10px #221a47; }
+.pantalla > .fila:last-child { margin-top: 20px; }
+.chico { font-size: 15px; color: var(--tenue); margin: 12px 0 0; }
+
+/* El borde de la pantalla, del color de quien canta: se ve de reojo mientras bailan. */
+#borde { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s, color .13s; color: #ffcf5a; box-shadow: inset 0 0 0 max(4px, 1vmin) currentColor, inset 0 0 9vmin -1vmin currentColor; }
+#borde.prendido { opacity: 1; }
+#girar { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; background: var(--noche); font-size: 19px; }
+#girar p { margin: 0; } #girar button { margin-top: 26px; }
+.celu-gira { width: 74px; height: 132px; margin-bottom: 30px; border: 6px solid var(--oro); border-radius: 16px; animation: gira-celu 2.4s ease-in-out infinite; }
+@keyframes gira-celu { 0%, 22% { transform: none; } 55%, 100% { transform: rotate(-90deg); } }
+
+/* El marcador, el selector, el podio y las tablas tienen su propio .css. */
+#marcador { position: fixed; inset: 0; pointer-events: none; }
+.pie { margin-top: 16px; position: sticky; bottom: 0; background: #221a47; box-shadow: 0 0 0 8px #221a47; }
+#cuenta { margin: 0 0 12px; text-wrap: balance; } #cuenta:empty { display: none; }
+#cartel { position: fixed; left: 4vw; right: 4vw; top: 34%; text-align: center; white-space: pre-line; font-weight: 700; font-size: clamp(30px, 10vmin, 104px); line-height: 1.05; text-shadow: 0 3px 0 #0009, 0 0 26px #000c; pointer-events: none; text-wrap: balance; }
+/* Acostado, las poses ocupan la derecha. */
+@media (orientation: landscape) {
+  .con-poses #cartel { right: 40vw; left: 3vw; }
+}
+.globo { position: fixed; max-width: min(250px, 42vw); background: #fff6e6; color: #241a4a; border-radius: 16px; padding: 7px 14px; font-weight: 600; font-size: clamp(14px, 2.8vmin, 21px); line-height: 1.15; pointer-events: none; animation: globo 3s ease-out forwards; }
+.globo.mal { background: #ffd2cf; }
+@keyframes globo { 0% { opacity: 0; transform: translateY(16px) scale(.7); } 9% { opacity: 1; transform: none; } 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+#salir { position: fixed; left: max(12px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 78px); padding: 7px 14px; font-size: 15px; opacity: .8; }
+
+#final { text-align: center; }
+#datos { font-size: 12px; opacity: .7; user-select: text; -webkit-user-select: text; }
+#estrellas { font-size: 44px; line-height: 1; letter-spacing: 4px; color: var(--oro); }
+#estrellas span { color: #54479a; }
+#total { margin: 8px 0; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#total mark { background: var(--oro); color: #2a1c00; border-radius: 8px; padding: 1px 10px; font-size: 20px; vertical-align: 4px; }
+#final .fila button { font-size: 18px; padding: 11px 14px; }
+#estado-final { flex: 1 1 100%; margin: 0; padding-top: 6px; color: var(--crema); } #estado-final:empty { display: none; }
+#final .po:not(.po-sola) .po-cinta { display: none; }         /* de a varias el récord es de todas: ya lo dice arriba */
+#fotos { display: flex; justify-content: center; gap: 12px; margin: 14px 0 4px; }
+#fotos canvas { width: 30%; max-width: 190px; background: #fff; padding: 6px 6px 20px; border-radius: 3px; }
+#fotos canvas:nth-child(1) { transform: rotate(-3deg); } #fotos canvas:nth-child(2) { transform: rotate(1.5deg); } #fotos canvas:nth-child(3) { transform: rotate(4deg); }
+#final .fila { margin-top: 12px; position: sticky; bottom: 0; background: #221a47; box-shadow: 0 0 0 8px #221a47; }
+
+@media (max-height: 480px) {
+  #salir { top: calc(max(6px, env(safe-area-inset-top)) + 56px); padding: 5px 12px; font-size: 13px; }
+  #cartel { top: 21%; }
+  .pantalla { font-size: 16px; padding: 14px 20px; }
+  h2 { font-size: 21px; } button { font-size: 17px; padding: 9px 18px; }
+  .opciones button { padding: 7px 14px; } .opciones b { font-size: 17px; } .opciones small { font-size: 13px; }
+  #fotos canvas { max-width: 104px; padding: 4px 4px 12px; }
+  .grande { font-size: 19px; box-shadow: 0 0 0 6px #221a47; }
+  #estrellas { font-size: 28px; } #total { font-size: 24px; margin: 0; }
+  #estrellas, #total { display: inline-block; margin: 0 8px; vertical-align: middle; }      /* en un solo renglón, así el podio se ve entero */
+  #cuenta { margin: 2px 0 4px; }
+  #final .fila { margin-top: 6px; } #final .fila button { font-size: 16px; padding: 7px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .globo { animation-timing-function: step-end; } }

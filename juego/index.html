@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1436">
+<title>Tour en problemas</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="menu-canciones.css">
+<link rel="stylesheet" href="elegir-skins.css">
+<link rel="stylesheet" href="marcador.css">
+<link rel="stylesheet" href="tabla.css">
+<link rel="stylesheet" href="podio.css">
+<script type="importmap">{ "imports": { "three": "../comun/lib/three.module.js", "three/addons/": "../comun/lib/jsm/" } }</script>
+</head>
+<body>
+<div id="mundo"></div>
+<canvas id="hud"></canvas>
+
+<div id="borde" aria-hidden="true"></div>
+<div id="marcador" hidden></div>
+<div id="globos" aria-hidden="true"></div>
+<div id="cartel" aria-live="polite"></div>
+<button id="salir" class="suave" hidden>Salir</button>
+
+<section id="girar" hidden>
+  <div class="celu-gira"></div>
+  <h2>Acostá el celu</h2>
+  <p>Así entran todos y la letra se ve enorme.</p>
+  <p class="chico">¿No gira? Sacale el bloqueo de rotación en el centro de control.</p>
+  <button id="seguir-parado" class="suave">Seguir así</button>
+</section>
+
+<main id="titulo" class="pantalla abajo">
+  <h1>Tour en problemas</h1>
+  <p id="lema">Canten, bailen y peleen por el récord.</p>
+  <div class="opciones" id="entrar">
+    <button id="ir-jugar" disabled><b>Jugar</b><small>De 1 a 4, cada quien con su personaje</small></button>
+    <button id="ir-records" disabled><b>Récords</b><small id="sub-records">Cargando…</small></button>
+  </div>
+</main>
+
+<section id="quienes" class="pantalla" hidden>
+  <h2>¿Quiénes juegan?</h2>
+  <div id="selector"></div>
+  <div class="fila pie"><button class="suave volver">Volver</button><button id="a-cancion">Elegir canción</button></div>
+</section>
+
+<section id="elegir" class="pantalla" hidden>
+  <h2>Canción</h2>
+  <div id="cancion"></div>
+  <h2>¿Qué hacen?</h2>
+  <div class="opciones" id="modo">
+    <button data-v="show"><b>Show completo</b><small></small></button>
+    <button data-v="canto"><b>Solo karaoke</b><small></small></button>
+    <button data-v="baile"><b>Solo baile</b><small></small></button>
+  </div>
+  <div class="opciones chicas" id="reparto"></div>
+  <h2>Lugar</h2>
+  <div class="opciones chicas" id="decorado"></div>
+  <h2>Récords de <span id="de-cual"></span></h2>
+  <div id="tabla"></div>
+  <div class="linea"><span id="lados"></span><button id="a-quienes" class="suave">Cambiar</button></div>
+  <label class="linea" id="con-auriculares"><span>Tengo auriculares puestos</span><input type="checkbox" id="auriculares"></label>
+  <p id="estado" class="chico">La cámara y el micrófono se usan solo acá: no se graba ni se manda nada. Lo único que se comparte son los puntos.</p>
+  <button id="alescenario" class="grande">¡Al escenario!</button>
+  <div class="fila"><button class="suave volver">Volver al inicio</button></div>
+</section>
+
+<section id="records" class="pantalla" hidden>
+  <h2>Récords</h2>
+  <div id="ranking"></div>
+  <div class="fila pie"><button class="suave volver">Volver</button><button id="records-jugar">Jugar</button></div>
+</section>
+
+<section id="final" class="pantalla" hidden>
+  <h2 id="titular"></h2>
+  <div id="estrellas"></div>
+  <p id="total"></p>
+  <p id="cuenta"></p>
+  <div id="detalle"></div>
+  <div id="fotos"></div>
+  <div id="top"></div>
+  <div class="fila">
+    <p class="chico" id="estado-final" role="status"></p>
+    <button id="menu">Elegir otra</button>
+    <button id="otra">Otra vez</button>
+    <button id="cambiar" class="suave">Cambiar personajes</button>
+    <button id="guardar" class="suave">Guardar fotos</button>
+  </div>
+  <p class="chico" id="con-brazos"></p>
+  <p class="chico" id="datos"></p>
+</section>
+<script type="module" src="juego.js"></script>
+</body>
+</html>
