@@ -36,8 +36,8 @@
 .mc-textos b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .mc-textos b { font-size: 18px; line-height: 1.2; }
 .mc-textos small { font-size: 14px; font-weight: 400; color: var(--tenue); line-height: 1.25; }
-.mc-record { flex: none; text-align: right; font-size: 16px; font-weight: 700; color: var(--oro); font-variant-numeric: tabular-nums; line-height: 1.1; }
-.mc-record small { display: block; font-size: 11px; font-weight: 500; color: var(--tenue); text-transform: uppercase; letter-spacing: .06em; }
+.mc-record { flex: none; max-width: 48%; text-align: right; font-size: 16px; font-weight: 700; color: var(--oro); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.mc-record small { display: block; font-size: 12px; font-weight: 500; color: var(--tenue); }        /* de quién es: de a cuatro ocupa dos renglones */
 .mc-record.mc-nueva { font-size: 12px; font-weight: 600; color: #b8f0cf; background: #1f5a3d; border-radius: 99px; padding: 3px 9px; }
 
 .mc-corazon { flex: none; width: 44px; padding: 0; display: grid; place-items: center; background: transparent; border-radius: 12px; color: #7e70b8; }

@@ -37,6 +37,9 @@ export function pintarPodio(donde, { por, records = [] }) {
 
   const titulo = titularDe(por);
   if (titulo) raiz.append(nuevo('p', 'po-titulo', titulo));
+  // Si el récord es del equipo entero, una sola cinta para todas en vez de una en cada una.
+  const deTodas = por.length > 1 && por.every((p) => records.includes(p.id));
+  if (deTodas) raiz.append(nuevo('span', 'po-cinta po-todas', por.length === 2 ? '¡Récord de las dos!' : '¡Récord de todas!'));
 
   const lista = nuevo('ol', 'po-escalones');
   lista.setAttribute('aria-label', sola ? 'Resultado' : 'Podio');
@@ -48,6 +51,7 @@ export function pintarPodio(donde, { por, records = [] }) {
     li.dataset.lugar = Math.min(p.lugar, 4);
     const record = records.includes(p.id);
     if (record) li.classList.add('record');
+    const cinta = record && !deTodas;
     const notas = nuevo('div', 'po-notas');
     for (const [k2, nombre] of tipos) {
       const v = p[k2], fila = nuevo('span', 'po-nota');
@@ -59,7 +63,7 @@ export function pintarPodio(donde, { por, records = [] }) {
     const quien = nuevo('div', 'po-quien');
     quien.append(nuevo('b', 'po-nombre', p.nombre), nuevo('span', 'po-puntos', numero(p.puntos)));
     if (sola) quien.lastChild.append(nuevo('small', '', ' puntos'));
-    li.append(...(record ? [nuevo('span', 'po-cinta', '¡Récord!')] : []), retrato(p.id, 'po-cara'), quien);
+    li.append(...(cinta ? [nuevo('span', 'po-cinta', '¡Récord!')] : []), retrato(p.id, 'po-cara'), quien);
     if (!sola) li.append(nuevo('span', 'po-escalon', `${p.lugar}°`));
     if (tipos.length) li.append(notas);
     li.setAttribute('aria-label', [sola ? p.nombre : `${p.lugar}° lugar: ${p.nombre}`, `${numero(p.puntos)} puntos`,

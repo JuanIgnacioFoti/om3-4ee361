@@ -79,7 +79,7 @@ export function pintarRanking(donde, { records, canciones, nombreDe, estado, alE
 
 function armarRanking(donde) {
   const raiz = nuevo('div', 'tb-ranking');
-  raiz.innerHTML = '<header class="tb-cabeza"><h2>Récords</h2><p class="tb-estado" role="status"></p></header>'
+  raiz.innerHTML = '<header class="tb-cabeza"><p class="tb-estado" role="status"></p></header>'
     + '<section class="tb-general"><h3>La general</h3><p class="tb-explica">Suma el mejor puntaje de cada canción. La corona es por ir primera en una tabla.</p><ol class="tb-lista"></ol></section>'
     + '<section class="tb-canciones"><h3>Cada canción</h3><div class="tb-filtros"><div class="tb-modos" role="group" aria-label="Modo"></div>'
     + '<div class="tb-cuantos" role="group" aria-label="Cuántas jugaron"></div></div><div class="tb-temas"></div></section>';

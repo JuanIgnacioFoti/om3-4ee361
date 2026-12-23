@@ -37,9 +37,9 @@
 .mq-caja.gana .mq-corona { display: inline-block; animation: mq-corona .35s ease-out; }
 @keyframes mq-corona { from { transform: translateY(-40%) scale(.4); opacity: 0; } }
 
-/* Las palabras («¡Perfecto!»), encima de la caja de cada una */
-.mq-palabra { position: absolute; inset: -3px; display: grid; place-items: center; padding: 0 6px; border-radius: 16px; opacity: 0;
-  font-size: clamp(14px, 15cqi, 30px); font-weight: 700; line-height: 1; text-align: center; text-wrap: balance; overflow: hidden; }
+/* Las palabras («¡Perfecto!»), sobre el nombre de cada una: los puntos se ven siempre (jugando bien, salen todo el tiempo) */
+.mq-palabra { position: absolute; inset: -5px -3px auto; height: 30px; display: grid; place-items: center; padding: 0 6px; border-radius: 15px; opacity: 0;
+  font-size: clamp(14px, 12cqi, 23px); font-weight: 700; line-height: 1; text-align: center; white-space: nowrap; overflow: hidden; }
 
 /* El público */
 .mq-publico { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; justify-content: center; column-gap: 6px; row-gap: 7px; padding: 0 14px;
@@ -78,7 +78,7 @@
   .mq-puntos { font-size: 22px; }
   .mq-icono svg { width: 21px; height: 21px; }
   .mq-que { font-size: 10px; }
-  .mq-palabra { border-radius: 13px; font-size: clamp(13px, 14cqi, 22px); }
+  .mq-palabra { inset: -4px -2px auto; height: 21px; border-radius: 11px; font-size: clamp(11px, 13cqi, 17px); }
   .mq-publico { font-size: 13px; row-gap: 4px; padding: 0 10px; border-radius: 13px; }
   .mq-publico i { height: 10px; }
 }

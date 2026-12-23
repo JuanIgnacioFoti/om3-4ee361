@@ -166,7 +166,7 @@ function menu() {
 }
 
 function pintarMenu() {
-  const n = op.gente.length, fila = (r) => r && `${enLista(idsDe(r.equipo))} · ${numero(r.puntos)}`;
+  const n = op.gente.length, fila = (r) => r && { de: enLista(idsDe(r.equipo)), puntos: numero(r.puntos) };
   pintarCanciones($('cancion'), CANCIONES, {
     elegida: op.cancion,
     recordDe: (id) => fila(mejores(nube.todos(), tablaActual(id))[0]) ?? null,

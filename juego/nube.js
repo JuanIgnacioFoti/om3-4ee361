@@ -17,8 +17,8 @@ export function juntar(a, b) {
   return [...m.values()];
 }
 
-/** De { cancion: { modo: { n2: { equipo: { p, f, c, b } } } } }, como está en la base, a una lista de récords. */
-export const aLista = (arbol) => Object.entries(arbol ?? {}).flatMap(([cancion, x]) => Object.entries(x).flatMap(([modo, y]) => Object.entries(y).flatMap(([n, z]) =>
+/** De { cancion: { modo: { n2: { equipo: { p, f, c, b } } } } }, como está en la base, a una lista de récords (menos «prueba», la de probar-base.mjs). */
+export const aLista = (arbol) => Object.entries(arbol ?? {}).filter(([cancion]) => cancion !== 'prueba').flatMap(([cancion, x]) => Object.entries(x).flatMap(([modo, y]) => Object.entries(y).flatMap(([n, z]) =>
   Object.entries(z).map(([equipo, r]) => ({ cancion, modo, cuantos: Number(n.slice(1)), equipo, puntos: r.p, fecha: r.f, canto: r.c ?? null, baile: r.b ?? null })))));
 
 const pedir = (url, op) => fetch(url, { ...op, signal: AbortSignal.timeout(8000) });

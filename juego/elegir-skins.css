@@ -64,6 +64,7 @@
 /* Con alto de sobra (la compu), de a tres y bien grandes */
 @media (min-height: 640px) {
   .sk-grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .sk-foto { max-height: clamp(100px, calc(50dvh - 210px), 170px); }
 }
 @container (max-width: 460px) {
   .sk-cuantas { flex-wrap: wrap; }
@@ -83,9 +84,16 @@
   .sk-hueco { width: 36px; height: 36px; font-size: 20px; }
   .sk-quien b { font-size: 17px; }
   .sk-ayuda { font-size: 14px; }
-  .sk-foto { max-height: clamp(58px, calc(100dvh - 262px), 140px); }
+  .sk-foto { max-height: clamp(56px, calc(100dvh - 310px), 140px); }
   .sk-nombre { padding-block: 2px 3px; font-size: 16px; }
   .sk-numero { min-width: 28px; height: 28px; font-size: 18px; line-height: 28px; }
+}
+
+/* Muy bajito (el celu acostado con las barras de Safari): el cartelito queda solo para el lector de pantalla; el lugar que late ya dice a quién le toca */
+@media (max-height: 360px) {
+  .sk { gap: 5px; }
+  .sk-lugar { min-height: 44px; }
+  .sk-ayuda { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {

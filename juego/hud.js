@@ -6,10 +6,10 @@ import { filasDe } from '../comun/renglones.js';
 import { SKINS, TODAS, colorDe } from '../comun/skins.js';
 
 const CREMA = '#fff6e6', TINTA = '#1a1436', CONTORNO = '#120d2a';
-/** Los nombres de antes (ella, el y ambas), para lo que todavía los usa: son los colores de dorado, violeta y todas. */
-export const COLOR = { ella: colorDe('dorado'), el: colorDe('violeta'), ambas: colorDe(TODAS) };
-/** El color de quien canta o baila: el id de su personaje, TODAS o uno de los nombres de antes. Si no es ninguno, crema. */
-export const tono = (q) => (q === TODAS || SKINS.some((s) => s.id === q) ? colorDe(q) : COLOR[q] ?? CREMA);
+/** El color de cada personaje y el de TODAS, por id. */
+export const COLOR = Object.fromEntries([...SKINS.map((s) => s.id), TODAS].map((id) => [id, colorDe(id)]));
+/** El color de quien canta o baila: el id de su personaje o TODAS. Si no es ninguno, crema. */
+export const tono = (q) => COLOR[q] ?? CREMA;
 
 const ENTRA = 2.6;            // segundos antes de su momento: lo más temprano que una pose pasa al cuadro grande
 const AVISA = 6;              // segundos antes: desde cuándo se ve en el cuadro chico
@@ -205,7 +205,7 @@ export class Hud {
 
   /**
    * Las poses: la de ahora, gigante, se va llenando de color hasta su momento, y ahí se prende. La que sigue espera en el cuadro chico y,
-   * cuando la de ahora termina, pasa al grande. de(t): a quién le toca la de ese momento, 'ella', 'el' o 'ambas' (color).
+   * cuando la de ahora termina, pasa al grande. de(t): a quién le toca la de ese momento, el id de una skin o TODAS (color).
    */
   coreo(pasos, t, { de } = {}) {
     const z = this.zona;

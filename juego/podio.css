@@ -36,6 +36,7 @@
 /* El récord: una cinta arriba de la cara y papelitos */
 .po-cinta { padding: 3px 10px; border-radius: 9px; background: var(--oro); color: #1a1436; font-size: 15px; font-weight: 700; white-space: nowrap;
   animation: po-late .7s ease-in-out infinite alternate; }
+.po-todas { justify-self: center; font-size: 17px; padding: 3px 14px; }
 .po-escalones .po-cinta { position: absolute; z-index: 1; top: -4px; left: 50%; translate: -50% 0; }
 .po-sola .po-escalones .po-cinta { position: static; translate: none; }
 @keyframes po-late { from { transform: rotate(-4deg) scale(.96); } to { transform: rotate(3deg) scale(1.06); } }

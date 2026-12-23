@@ -46,7 +46,7 @@ const CORAZON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-
  * Pinta (o actualiza) el menú de canciones.
  * @param {HTMLElement} contenedor  #cancion
  * @param {{ id: string, titulo: string, de: string, grupo?: string, archivo?: string }[]} canciones
- * @param {{ elegida: string, recordDe: (id: string) => string | null, alElegir: (id: string) => void }} opciones
+ * @param {{ elegida: string, recordDe: (id: string) => { de: string, puntos: string } | null, alElegir: (id: string) => void }} opciones
  */
 export function pintarCanciones(contenedor, canciones, opciones) {
   let m = menus.get(contenedor);
@@ -56,13 +56,13 @@ export function pintarCanciones(contenedor, canciones, opciones) {
   const antes = m.elegida;
   m.elegida = opciones.elegida;
   for (const [id, f] of m.filas) {
-    const si = id === opciones.elegida, r = opciones.recordDe(id);
+    const si = id === opciones.elegida, r = opciones.recordDe(id), texto = r && `${r.de} ${r.puntos}`;
     f.boton.classList.toggle('elegido', si);
     f.boton.setAttribute('aria-pressed', si);
-    if (f.textoRecord !== r) {
-      f.textoRecord = r;
+    if (f.textoRecord !== texto) {
+      f.textoRecord = texto;
       f.record.className = r ? 'mc-record' : 'mc-record mc-nueva';
-      f.record.replaceChildren(...(r ? [crear('small', { textContent: 'Récord' }), ' ', r] : ['Nueva']));
+      f.record.replaceChildren(...(r ? [crear('small', { textContent: `Récord de ${r.de}` }), ' ', r.puntos] : ['Nueva']));
     }
   }
   if (antes !== m.elegida) m.ordenarFoco();

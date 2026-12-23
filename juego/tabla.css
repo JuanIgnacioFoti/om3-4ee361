@@ -22,17 +22,20 @@
 @keyframes tb-late { from { opacity: .15; } to { opacity: 1; } }
 .tb-fila.suya { grid-template-columns: 2.1em auto minmax(0, 1fr) auto auto; } .tb-fila.suya .tb-puntos { order: 1; }
 .tb-ustedes { padding: 0 7px; border-radius: 8px; background: var(--c); color: #1a1436; font-size: 12px; font-weight: 700; line-height: 17px; }
+@media (max-width: 480px) { .tb-ustedes { display: none; } .tb-tabla .tb-quien { white-space: normal; line-height: 1.15; } }     /* parado: el lugar es para los nombres */
 .tb-salto { color: var(--tenue); text-align: center; line-height: .8; }
 
 /* ---------- El ranking ---------- */
-/* Si va en una .pantalla, la agranda a todo el ancho (respetando el área segura del iPhone) y a todo el alto: cada mitad se desliza sola */
-.pantalla:has(.tb-ranking) { width: min(1060px, calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right))); }
-.tb-ranking { --relleno: 44px; height: calc(100dvh - 24px - var(--relleno)); min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-rows: auto minmax(0, 1fr);
+/* En su .pantalla: a todo el ancho (respetando el área segura del iPhone) y a todo el alto, con el título y los botones de la pantalla
+   en su lugar y cada mitad que se desliza sola */
+.pantalla:has(.tb-ranking) { width: min(1060px, calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right))); height: calc(100dvh - 24px);
+  display: flex; flex-direction: column; }
+.pantalla:has(.tb-ranking) > :has(> .tb-ranking) { flex: 1 1 auto; min-height: 0; }
+.tb-ranking { height: 100%; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas: "cabeza cabeza" "general canciones"; gap: 12px 20px; text-align: left; }
 .tb-ranking h2, .tb-ranking h3 { margin: 0; }
 .tb-ranking h3 { font-size: 21px; margin-bottom: 6px; }
-.tb-cabeza { grid-area: cabeza; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; }
-.tb-cabeza h2 { font-size: 28px; }
+.tb-cabeza { grid-area: cabeza; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .tb-estado { margin: 0; display: flex; align-items: center; gap: 7px; color: var(--tenue); font-size: 15px; }
 .tb-estado::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #58d08a; }
 .tb-estado.aparato { color: #ffc98a; } .tb-estado.aparato::before { background: #ff9a4d; }
@@ -84,6 +87,7 @@
 
 /* Parado: una columna y la pantalla entera se desliza */
 @media (orientation: portrait) {
+  .pantalla:has(.tb-ranking) { height: auto; display: block; }
   .tb-ranking { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "cabeza" "general" "canciones"; }
   .tb-general, .tb-canciones { overflow: visible; }
 }
@@ -95,8 +99,7 @@
 }
 /* Celu acostado */
 @media (max-height: 480px) {
-  .tb-ranking { --relleno: 28px; gap: 8px 16px; }
-  .tb-cabeza h2 { font-size: 22px; }
+  .tb-ranking { gap: 8px 16px; }
   .tb-ranking h3 { font-size: 18px; margin-bottom: 4px; }
   .tb-explica { font-size: 12px; margin-bottom: 6px; }
   .tb-persona { min-height: 46px; padding-block: 3px; grid-template-columns: 1.9em 36px minmax(0, 1fr) auto; gap: 8px; }
