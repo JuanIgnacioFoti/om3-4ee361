@@ -40,6 +40,7 @@
 .tb-estado::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #58d08a; }
 .tb-estado.aparato { color: #ffc98a; } .tb-estado.aparato::before { background: #ff9a4d; }
 .tb-estado.cargando::before { background: var(--tenue); animation: tb-late .6s ease-in-out infinite alternate; }
+.tb-estado.solo::before { background: var(--tenue); }          /* sin base: ni global ni sin internet, solo este aparato */
 .tb-general, .tb-canciones { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4b3d8a transparent; }
 .tb-general { grid-area: general; } .tb-canciones { grid-area: canciones; }
 .tb-explica { margin: -2px 0 8px; color: var(--tenue); font-size: 14px; line-height: 1.25; }
@@ -54,10 +55,10 @@
 .tb-cara { width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 0 3px var(--c); }
 .tb-persona .tb-quien { display: flex; flex-direction: column; line-height: 1.1; white-space: normal; }
 .tb-persona .tb-quien b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c); font-size: 19px; }
-.tb-detalle { display: flex; align-items: center; gap: 8px; color: var(--tenue); font-size: 14px; font-weight: 400; white-space: nowrap; }
-.tb-coronas { display: inline-flex; align-items: center; gap: 2px; color: var(--crema); font-size: 15px; font-variant-numeric: tabular-nums; }
+.tb-detalle { color: var(--tenue); font-size: 14px; font-weight: 400; }
+.tb-coronas { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
 .tb-coronas.ninguna { opacity: .4; }
-.tb-persona .tb-puntos { min-width: 4.2em; font-size: 22px; }
+.tb-persona .tb-puntos { min-width: 2.6em; font-size: 26px; }
 
 /* Los filtros */
 .tb-filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
@@ -95,7 +96,8 @@
   .tb-filtro { font-size: 14px; padding-inline: 4px; }
   .tb-persona { grid-template-columns: 1.8em 38px minmax(0, 1fr) auto; gap: 7px; padding-right: 10px; }
   .tb-cara { width: 38px; height: 38px; }
-  .tb-persona .tb-puntos { min-width: 0; font-size: 19px; }
+  .tb-persona .tb-puntos { min-width: 0; font-size: 23px; }
+  .tb-detalle { font-size: 13px; }
 }
 /* Celu acostado */
 @media (max-height: 480px) {
@@ -103,9 +105,9 @@
   .tb-ranking h3 { font-size: 18px; margin-bottom: 4px; }
   .tb-explica { font-size: 12px; margin-bottom: 6px; }
   .tb-persona { min-height: 46px; padding-block: 3px; grid-template-columns: 1.9em 36px minmax(0, 1fr) auto; gap: 8px; }
-  .tb-detalle { font-size: 12px; } .tb-coronas { font-size: 13px; }
+  .tb-detalle { font-size: 12px; }
   .tb-cara { width: 36px; height: 36px; }
-  .tb-persona .tb-quien b { font-size: 17px; } .tb-persona .tb-puntos { font-size: 19px; }
+  .tb-persona .tb-quien b { font-size: 17px; } .tb-persona .tb-puntos { font-size: 22px; }
   .tb-filtros { gap: 5px; margin-bottom: 7px; }
   .tb-filtro { font-size: 14px; padding-inline: 4px; }
   .tb-tabla { font-size: 15px; }

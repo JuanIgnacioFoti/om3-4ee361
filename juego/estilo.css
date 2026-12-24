@@ -15,7 +15,7 @@ button.suave:hover { background: #4b3d8a; }
 
 .pantalla { position: fixed; inset: 0; margin: auto; width: min(680px, calc(100vw - 28px)); height: fit-content; max-height: calc(100dvh - 24px); overflow-y: auto; background: var(--panel); border-radius: 22px; padding: 22px 26px; font-size: 18px; line-height: 1.4; }
 .pantalla.abajo { margin-bottom: max(18px, env(safe-area-inset-bottom)); }
-#quienes, #records { width: min(1000px, calc(100vw - 28px)); }
+#quienes, #records { width: min(1000px, calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right))); }
 @media (min-width: 900px) and (max-height: 900px) { #quienes .sk-grilla { grid-template-columns: repeat(6, minmax(0, 1fr)); } }        /* los seis en una fila: en dos no entran */
 #titulo { text-align: center; }
 h1 { margin: 0; font-size: clamp(38px, 8vmin, 72px); line-height: 1; font-weight: 700; }

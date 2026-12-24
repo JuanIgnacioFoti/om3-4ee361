@@ -9,9 +9,13 @@ export const tablaDe = (r) => `${r.cancion}|${r.modo}|${r.cuantos}`;
 export const mejores = (records, { cancion, modo, cuantos }) =>
   records.filter((r) => r.cancion === cancion && r.modo === modo && r.cuantos === cuantos).sort((a, b) => b.puntos - a.puntos || a.fecha - b.fecha);
 
+/** Si dos de la general comparten el puesto. */
+export const empatan = (a, b) => a.coronas === b.coronas && a.puntos === b.puntos;
+
 /**
- * La tabla general, por skin: [{ id, puntos, coronas, canciones }], de mayor a menor. «puntos» suma su mejor show de cada canción (en cualquier
- * modo, sola o en equipo), «coronas» es en cuántas tablas va primera y «canciones», cuántas tocó.
+ * La tabla general, por skin: [{ id, puntos, coronas, canciones }], de mayor a menor. Manda quien tiene más «coronas»: una por cada récord, o sea por
+ * cada tabla donde va primera (en equipo, una para cada una). Si empatan, decide «puntos», que suma su mejor show de cada canción (en cualquier modo,
+ * sola o en equipo). «canciones» es cuántas tocó.
  */
 export function general(records) {
   const por = new Map(), de = (id) => por.get(id) ?? por.set(id, { id, mejor: new Map(), coronas: 0 }).get(id), primeros = new Map();
@@ -22,5 +26,5 @@ export function general(records) {
   }
   for (const r of primeros.values()) for (const id of idsDe(r.equipo)) de(id).coronas++;
   return [...por.values()].map(({ id, mejor, coronas }) => ({ id, coronas, canciones: mejor.size, puntos: [...mejor.values()].reduce((a, b) => a + b, 0) }))
-    .sort((a, b) => b.puntos - a.puntos || b.coronas - a.coronas);
+    .sort((a, b) => b.coronas - a.coronas || b.puntos - a.puntos);
 }

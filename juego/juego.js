@@ -16,7 +16,7 @@ import { pintarCanciones, cancionesDePrueba } from './menu-canciones.js';
 import { pintarSkins } from './elegir-skins.js';
 import { pintarTabla, pintarRanking } from './tabla.js';
 import { pintarPodio } from './podio.js';
-import { equipoDe, idsDe, mejores } from './records.js';
+import { equipoDe, idsDe, mejores, general, empatan } from './records.js';
 import { turnosDe } from './turnos.js';
 import { ponerNombres, nombreDe, enLista } from './nombres.js';
 import * as nube from './nube.js';
@@ -118,9 +118,16 @@ function alMenu(id, ...renglones) {
   pantalla(id);
 }
 
+const coronasDe = (n) => `${n} corona${n === 1 ? '' : 's'}`;
+
+/** En el inicio, quién va primera en la general. */
+function pintarPrimera() {
+  const g = general(nube.todos()), primeras = g.filter((x) => empatan(x, g[0]));
+  $('sub-records').textContent = g.length ? `Va${primeras.length > 1 ? 'n' : ''} ganando ${enLista(primeras.map((x) => x.id))}, con ${coronasDe(g[0].coronas)}` : 'Todavía no jugó nadie';
+}
+
 function inicio() {
-  const p = nube.todos().length;
-  $('sub-records').textContent = p ? 'Quién va ganando' : 'Todavía no jugó nadie';
+  pintarPrimera();
   alMenu('titulo', 'TOUR EN', 'PROBLEMAS');
 }
 
@@ -199,7 +206,12 @@ const pintarRecords = () => {
   if (etapa !== 'records') return;
   pintarRanking($('ranking'), {
     records: nube.todos(), canciones: CANCIONES.map(({ id, titulo, de }) => ({ id, titulo, de })), nombreDe, estado: nube.comoEstan(),
-    alElegir: (id) => { op.cancion = id; prender(); musica.tic(true); menu(); },
+    alElegir: (id, { modo, cuantos }) => {                 // a ganarle en la misma tabla: el mismo modo y la misma cantidad
+      const iguales = cuantos === op.cuantos;
+      Object.assign(op, { cancion: id, modo, cuantos, gente: op.gente.slice(0, cuantos) });
+      prender(); musica.tic(true);
+      if (iguales) menu(); else { subirElenco(); quienes(); }
+    },
   });
 };
 
@@ -568,6 +580,13 @@ function contarRecord(r, equipo, total, solo) {
   return `El récord ${suyos ? (solo ? 'es tuyo' : 'es de ustedes') : `es de ${quienes}`}: ${numero(r.le.puntos)}. Falta${faltan > 1 ? 'n' : ''} ${numero(faltan)} para superarlo.`;
 }
 
+/** La corona que se acaban de ganar (superar el propio récord no suma otra). */
+const coronaNueva = (r, equipo) => r.record && r.le?.equipo !== equipo;
+function contarCoronas(id) {
+  const g = general(nube.todos()), yo = g.find((x) => x.id === id);
+  return `Ya tenés ${coronasDe(yo.coronas)} y vas en el puesto ${g.findIndex((x) => empatan(x, yo)) + 1} de la general.`;
+}
+
 const promedio = (l) => { const x = l.filter((v) => v !== undefined); return x.length ? x.reduce((a, b) => a + b, 0) / x.length : null; };
 
 function terminar() {
@@ -581,8 +600,8 @@ function terminar() {
   cartel('');
   $('titular').textContent = TITULARES[n];
   $('estrellas').innerHTML = '★'.repeat(n) + (n < 5 ? `<span>${'★'.repeat(5 - n)}</span>` : '');
-  $('total').innerHTML = `${numero(total)} puntos${r.record ? ' <mark>¡Récord!</mark>' : ''}`;
-  $('cuenta').textContent = contarRecord(r, equipo, total, s.solo);
+  $('total').innerHTML = `${numero(total)} puntos${r.record ? ` <mark>¡Récord!${coronaNueva(r, equipo) ? ' +1 corona' : ''}</mark>` : ''}`;
+  $('cuenta').textContent = `${contarRecord(r, equipo, total, s.solo)}${s.solo && coronaNueva(r, equipo) ? ` ${contarCoronas(s.gente[0])}` : ''}`;
   pintarPodio($('detalle'), { por, records: r.record ? s.gente : [] });
   const tabla = () => { if (etapa === 'final' && show === s) pintarTabla($('top'), { filas: mejores(nube.todos(), tablaActual(c.id)), resaltar: equipo, nombreDe }); };
   s.fotos = s.fotos.filter(Boolean);

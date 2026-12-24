@@ -1,8 +1,8 @@
 // Las tablas de récords, como las de los fichines. Solo dibuja: las cuentas están en records.js.
 //   pintarTabla    la de una canción, chica (menú y resultado). Si el equipo que acaba de jugar no entra, va abajo con su puesto.
-//   pintarRanking  la pantalla entera: la general (puntos y coronas) y los mejores de cada canción, con filtro por modo y cantidad.
+//   pintarRanking  la pantalla entera: la general (quién tiene más coronas) y los mejores de cada canción, con filtro por modo y cantidad.
 import { colorDe } from '../comun/skins.js';
-import { idsDe, general, mejores } from './records.js';
+import { idsDe, general, mejores, empatan } from './records.js';
 import { retrato } from './elegir-skins.js';
 
 const numero = (n) => Math.round(n).toLocaleString('es-UY');
@@ -13,7 +13,7 @@ export const MODOS = [['show', 'Show'], ['canto', 'Karaoke'], ['baile', 'Baile']
 const CUANTOS = [[1, 'Sola'], [2, 'De a 2'], [3, 'De a 3'], [4, 'De a 4']];
 
 /** El puesto de cada fila (ya ordenadas de mayor a menor): con empate comparten el puesto (1, 2, 2, 4). */
-export const puestos = (filas) => filas.map((r) => filas.findIndex((q) => q.puntos === r.puntos) + 1);
+export const puestos = (filas, iguales = (a, b) => a.puntos === b.puntos) => filas.map((r) => filas.findIndex((q) => iguales(q, r)) + 1);
 
 /** Los nombres de un equipo: «Rosa», «Rosa y Verde», «Rosa, Verde y Celeste». */
 export const nombresDe = (equipo, nombreDe) => unir(idsDe(equipo).map(nombreDe));
@@ -64,7 +64,7 @@ const armados = new WeakMap();                   // donde → lo armado y el fil
  * La pantalla entera de récords: la tabla general y la de cada canción (con modo y cantidad de jugadoras).
  *   records    todos, como los describe records.js.   canciones  [{ id, titulo, de }].
  *   estado     'global' (al día), 'cargando', 'aparato' (sin internet: solo los de este aparato) o 'solo' (no hay base).
- *   alElegir   (idCancion) => void: ir a tocar esa canción para ganarle.
+ *   alElegir   (idCancion, { modo, cuantos }) => void: ir a tocar esa canción, igual que en la tabla que se está mirando, para ganarle.
  */
 export function pintarRanking(donde, { records, canciones, nombreDe, estado, alElegir }) {
   let a = armados.get(donde);
@@ -80,7 +80,7 @@ export function pintarRanking(donde, { records, canciones, nombreDe, estado, alE
 function armarRanking(donde) {
   const raiz = nuevo('div', 'tb-ranking');
   raiz.innerHTML = '<header class="tb-cabeza"><p class="tb-estado" role="status"></p></header>'
-    + '<section class="tb-general"><h3>La general</h3><p class="tb-explica">Suma el mejor puntaje de cada canción. La corona es por ir primera en una tabla.</p><ol class="tb-lista"></ol></section>'
+    + '<section class="tb-general"><h3>La general</h3><p class="tb-explica">Cada récord vale una corona, y manda quien tiene más. Si empatan, deciden los puntos.</p><ol class="tb-lista"></ol></section>'
     + '<section class="tb-canciones"><h3>Cada canción</h3><div class="tb-filtros"><div class="tb-modos" role="group" aria-label="Modo"></div>'
     + '<div class="tb-cuantos" role="group" aria-label="Cuántas jugaron"></div></div><div class="tb-temas"></div></section>';
   const a = { raiz, filtro: { modo: 'show', cuantos: 1 }, tocado: false, $: (s) => raiz.querySelector(s) };
@@ -105,7 +105,7 @@ function pintarEstado(a) {
 }
 
 function pintarGeneral(a) {
-  const g = general(a.records), ol = a.$('.tb-general .tb-lista'), p = puestos(g);
+  const g = general(a.records), ol = a.$('.tb-general .tb-lista'), p = puestos(g, empatan);
   if (!g.length) {
     ol.replaceChildren(nuevo('li', 'tb-vacia', a.estado === 'cargando' ? 'Un segundito…' : 'Nadie jugó todavía: el primer récord es de la que se anime.'));
     return;
@@ -114,15 +114,14 @@ function pintarGeneral(a) {
     const li = nuevo('li', 'tb-persona');
     li.style.setProperty('--c', colorDe(x.id));
     li.dataset.puesto = Math.min(p[i], 4);
-    const coronas = nuevo('span', 'tb-coronas');
-    coronas.innerHTML = `${CORONA}<b>${x.coronas}</b>`;
+    const coronas = nuevo('b', 'tb-puntos tb-coronas');
+    coronas.innerHTML = `${CORONA}${x.coronas}`;
     coronas.classList.toggle('ninguna', !x.coronas);
-    const cuantas = `${x.canciones} ${x.canciones === 1 ? 'canción' : 'canciones'}`, detalle = nuevo('small', 'tb-detalle');
-    detalle.append(coronas, cuantas);
+    const cuantas = `${x.canciones} ${x.canciones === 1 ? 'canción' : 'canciones'}`, detalle = nuevo('small', 'tb-detalle', `${numero(x.puntos)} puntos · ${cuantas}`);
     const quien = nuevo('span', 'tb-quien');
     quien.append(nuevo('b', '', a.nombreDe(x.id)), detalle);
-    li.append(nuevo('span', 'tb-puesto', `${p[i]}°`), retrato(x.id, 'tb-cara'), quien, nuevo('b', 'tb-puntos', numero(x.puntos)));
-    li.setAttribute('aria-label', `${p[i]}° ${a.nombreDe(x.id)}: ${numero(x.puntos)} puntos, ${x.coronas} ${x.coronas === 1 ? 'corona' : 'coronas'}, ${cuantas}`);
+    li.append(nuevo('span', 'tb-puesto', `${p[i]}°`), retrato(x.id, 'tb-cara'), quien, coronas);
+    li.setAttribute('aria-label', `${p[i]}° ${a.nombreDe(x.id)}: ${x.coronas} ${x.coronas === 1 ? 'corona' : 'coronas'}, ${numero(x.puntos)} puntos, ${cuantas}`);
     return li;
   }));
 }
@@ -141,7 +140,7 @@ function pintarCanciones(a) {
     const filas = mejores(a.records, { cancion: c.id, modo, cuantos }), b = nuevo('button', `tb-tema${filas.length ? '' : ' sin'}`);
     b.type = 'button';
     b.dataset.v = c.id;
-    b.onclick = () => a.alElegir(c.id);
+    b.onclick = () => a.alElegir(c.id, { modo, cuantos });
     const cabeza = nuevo('span', 'tb-titulo');
     cabeza.append(nuevo('b', '', c.titulo), nuevo('small', '', c.de ?? ''));
     b.append(cabeza);
