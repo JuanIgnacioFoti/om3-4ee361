@@ -163,11 +163,14 @@ function pintarQuienes() {
   $('a-cancion').textContent = listo ? 'Elegir canción' : `Falta${op.cuantos - op.gente.length > 1 ? 'n' : ''} ${op.cuantos - op.gente.length}`;
 }
 
+/** El detector se va preparando mientras eligen. Para el karaoke no hace falta. */
+function calentar() { if (AUTO === null && op.modo !== 'canto') cam.prepararPara(op.cuantos).catch((e) => console.warn(e)); }
+
 /** Qué tocan, cómo y dónde. */
 function menu() {
   if (op.gente.length !== op.cuantos) { quienes(); return; }
   alMenu('elegir', op.cuantos > 1 ? 'ELIJAN' : 'ELEGÍ', 'CANCIÓN');
-  if (AUTO === null) cam.prepararPara(op.cuantos).catch((e) => console.warn(e));       // se va haciendo mientras eligen
+  calentar();
   nube.traer().then(() => { if (etapa === 'elegir') pintarMenu(); });
   pintarMenu();
 }
@@ -238,6 +241,7 @@ for (const g of ['modo', 'reparto', 'decorado']) {
     const b = ev.target.closest('button');
     if (!b) return;
     op[g] = b.dataset.v;
+    if (g === 'modo') calentar();
     musica.tic(true);
     pintarMenu();
   });
@@ -293,6 +297,9 @@ async function preparar() {
         await cam.prepararPara(op.gente.length);
         if (!conDetector) await cam.ajustarLuz();
         conDetector = true;
+      } else {
+        avisar('Un segundito, que se acomoda el público…');
+        await cam.quieta();
       }
     }
     if (c.audio && enMemoria.id !== c.id) avisar('Bajando la canción…');

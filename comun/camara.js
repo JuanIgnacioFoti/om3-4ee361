@@ -129,6 +129,9 @@ export class Camara {
     });
   }
 
+  /** Espera a que termine lo que se esté preparando: mientras tanto la placa de video está ocupada y el show va a los tirones. */
+  quieta() { return Promise.race([Promise.allSettled([this.cargando, this.cola]), esperar(45)]); }
+
   /** Con poca luz la cámara baja a 10 cuadros: se le pide una exposición más corta. */
   async ajustarLuz() {
     if (this.sinAviso) return;
