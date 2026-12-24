@@ -20,7 +20,7 @@ export function titularDe(por, nombreDe = (p) => p.nombre) {
   if (por.length < 2) return '';
   const l = lugares(por), primeras = l.filter((p) => p.lugar === 1);
   if (primeras.length === 1) return `¡Ganó ${nombreDe(primeras[0])}!`;
-  if (primeras.length === l.length) return l.length === 2 ? '¡Empate! Ganaron las dos' : '¡Empate! Ganaron todas';
+  if (primeras.length === l.length) return '¡Empate total!';                     // (sin «todas» ni «las dos»: puede jugar cualquiera)
   return `¡Empate entre ${unir(primeras.map(nombreDe))}!`;
 }
 
@@ -39,7 +39,7 @@ export function pintarPodio(donde, { por, records = [] }) {
   if (titulo) raiz.append(nuevo('p', 'po-titulo', titulo));
   // Si el récord es del equipo entero, una sola cinta para todas en vez de una en cada una.
   const deTodas = por.length > 1 && por.every((p) => records.includes(p.id));
-  if (deTodas) raiz.append(nuevo('span', 'po-cinta po-todas', por.length === 2 ? '¡Récord de las dos!' : '¡Récord de todas!'));
+  if (deTodas) raiz.append(nuevo('span', 'po-cinta po-todas', '¡Récord del equipo!'));
 
   const lista = nuevo('ol', 'po-escalones');
   lista.setAttribute('aria-label', sola ? 'Resultado' : 'Podio');

@@ -35,8 +35,10 @@ async function mandar(r) {
 }
 
 async function mandarPendientes() {
-  for (const r of [...pendientes]) { await mandar(r); pendientes = pendientes.filter((x) => x !== r); quedan(); }
+  while (pendientes.length) { const r = pendientes[0]; await mandar(r); pendientes = pendientes.filter((x) => x !== r); quedan(); }
 }
+let enVuelo = null;                                // al terminar en grupo se anotan varios seguidos: salen todos en una misma vuelta
+const mandarYa = () => { enVuelo ??= Promise.resolve().then(mandarPendientes).then(traer).catch(() => { estado = 'aparato'; }).finally(() => { enVuelo = null; }); };
 
 /** Dónde está la base: { base, sala }. Sin eso, los récords son los del aparato. */
 export const conectar = (c) => { casa = c?.base && c.sala ? c : null; if (!casa) estado = 'solo'; };
@@ -69,7 +71,7 @@ export function anotar(r) {
     records = juntar(records, [r]);
     if (casa) pendientes = juntar(pendientes, [r]);
     quedan();
-    if (casa) mandarPendientes().then(traer).catch(() => { estado = 'aparato'; });
+    if (casa) mandarYa();
   }
   return { mejora, record: mejora && r.puntos > (tabla[0]?.puntos ?? 0), puesto: otras.filter((x) => x.puntos >= r.puntos).length + 1, le: tabla[0] ?? null };
 }

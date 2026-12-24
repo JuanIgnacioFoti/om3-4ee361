@@ -70,6 +70,21 @@ export const POSES_CUERPO = [
   { nombre: 'Estocada para el otro lado', izq: null, der: null, cuerpo: 'estocadaD' },
 ];
 
+// Brasil. Cada par empieza del lado izquierdo de la pantalla y vuelve en espejo.
+// La punta se apoya afuera, la marcha levanta apenas la rodilla y el gol sale de costado.
+export const POSES_BRASIL = [
+  { nombre: 'Pasito', izq: [210, 315], der: [335, 175], cuerpo: 'puntaI' },
+  { nombre: 'Otro pasito', izq: [205, 5], der: [330, 225], cuerpo: 'puntaD' },
+  { nombre: 'Samba', izq: [210, 95], der: [320, 275], cuerpo: 'marchaI' },
+  { nombre: 'Otra samba', izq: [220, 265], der: [330, 85], cuerpo: 'marchaD' },
+  { nombre: 'Ola', izq: [170, 118], der: [350, 285], cuerpo: 'pasoI' },
+  { nombre: 'Otra ola', izq: [190, 255], der: [10, 62], cuerpo: 'pasoD' },
+  { nombre: 'Gol', izq: [200, 280], der: [15, 55], cuerpo: 'patadaI' },
+  { nombre: 'Otro gol', izq: [165, 125], der: [340, 260], cuerpo: 'patadaD' },
+  { nombre: 'Cristo', izq: [175, 195], der: [5, 345], cuerpo: 'abrir' },
+  { nombre: 'Surfista', izq: [165, 140], der: [310, 278], cuerpo: 'sentadilla' },
+];
+
 export const POSES_COMBINADAS = [
   { nombre: 'Cadera y mano arriba', izq: null, der: [65, 80], cuerpo: 'caderaI' },
   { nombre: 'Cadera y la otra mano arriba', izq: [115, 100], der: null, cuerpo: 'caderaD' },
@@ -108,6 +123,7 @@ export const POSES_COMBINADAS = [
   { nombre: 'La otra marcha y manos juntas', izq: [240, 35], der: [300, 145], cuerpo: 'marchaD' },
   { nombre: 'Rana', izq: [180, 90], der: [0, 90], cuerpo: 'sentadilla' },
   { nombre: 'Salto estrella', izq: [145, 145], der: [35, 35], cuerpo: 'saltar' },
+  ...POSES_BRASIL,
 ];
 
 const VISIBLE = 0.5;

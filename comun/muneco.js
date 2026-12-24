@@ -121,10 +121,11 @@ export class Muneco {
     for (const o of this.peloPropio) o.visible = !si;
   }
 
-  /** Ropa para cada lugar ('estadio', 'playa', 'tele' o 'nochebuena'). */
+  /** Las skins mantienen su ropa de show y suman los accesorios del lugar. */
   vestir(lugar) {
     if (this.lugar === lugar) return;
     this.lugar = lugar;
+    for (const adorno of this.adornos) adorno.malla.visible = adorno.lugar === lugar;
     if (this.esSkin) return;
     const opcion = ATUENDOS[lugar], colores = opcion?.[this.personaje];
     if (colores && !this.atuendos.has(lugar)) {
@@ -134,7 +135,6 @@ export class Muneco {
     }
     const materiales = this.atuendos.get(lugar);
     for (const { malla, original, indice } of this.ropa) malla.material = materiales?.[indice] ?? original;
-    for (const adorno of this.adornos) adorno.malla.visible = adorno.lugar === lugar;
   }
 
   conMicrofono(si) { this.microfono.forEach((o) => { o.visible = si; }); }
@@ -151,7 +151,15 @@ export class Muneco {
     if (this.esSkin) {
       const s = lado === 'izq' ? -1 : 1;
       const sube = Math.max(0, m.a.y);
-      m.a.x = s * Math.max(s * m.a.x, .72 * sube);
+      // Los mechones de adelante necesitan un poco más de espacio en las sienes.
+      const mechones = this.personaje === 'lima';
+      m.a.x = s * Math.max(s * m.a.x, (mechones ? 1.28 : .72) * sube);
+      if (mechones) {
+        // Al cruzar una mano por el pecho, el antebrazo pasa delante del pelo.
+        const cruza = Math.max(0, -s * m.b.x);
+        m.a.z += .75 * cruza;
+        m.b.z += cruza;
+      }
       m.a.z += .32 * sube;
       m.b.z += .45 * Math.max(0, m.b.y);
       if (m.b.y > .75 && s * m.b.x > -.3) m.b.x = s * Math.max(s * m.b.x, .32);
@@ -210,11 +218,12 @@ export class Muneco {
     b.quaternion.copy(this.qPadre.invert().multiply(this.qRaiz).multiply(quat).multiply(this.reposo[nombre].mundo));
   }
 
-  #pasar(dt, lado) {
+  #pasar(dt, lado, apoyo) {
     const [izq, der] = this.piernas, centro = (izq.apoyo + der.apoyo) * .5;
     if (!this.paso) {
       const orden = lado >= centro ? [der, izq] : [izq, der];
       for (const p of orden) {
+        if (p === apoyo) continue;
         const otro = p === izq ? der : izq;
         const hasta = otro.apoyo + p.signo * Math.max(.16, p.signo * (p.x + lado - otro.apoyo));
         if (Math.abs(hasta - p.apoyo) < .052) continue;
@@ -267,18 +276,25 @@ export class Muneco {
       this.#orientar(n, q);
       return q;
     };
-    this.#pasar(dt, limitar(c.lado, -.17, .17));
-    const [izq, der] = this.piernas, centro = (izq.meta.x + der.meta.x) * .5;
+    const [izq, der] = this.piernas;
     const subeI = limitar((c.rodillaI - c.rodillaD - .09) / .91, 0, 1);
     const subeD = limitar((c.rodillaD - c.rodillaI - .09) / .91, 0, 1);
     const pateaI = limitar(c.patadaI - c.patadaD, 0, 1), pateaD = limitar(c.patadaD - c.patadaI, 0, 1);
+    // Para salir de un paso lateral, el pie que sostiene la patada o la
+    // marcha queda plantado. Si ya venía en el aire, primero termina de bajar.
+    const apoyo = subeI + pateaI > .02 ? der : subeD + pateaD > .02 ? izq : null;
+    this.#pasar(dt, limitar(c.lado, -.17, .17), apoyo);
+    const centro = (izq.meta.x + der.meta.x) * .5;
     const agacha = limitar(-c.alto, 0, .22), cadera = c.cadera, inc = c.inclina - .13 * (pateaI - pateaD);      // al patear, el cuerpo se va para el otro lado
     const brinco = limitar((c.alto - .07) * .7, 0, .12);
     const ladea = centro + limitar(c.lado - centro, -.074, .074) + .072 * cadera + .034 * (subeI - subeD) + .06 * (pateaI - pateaD) + .04 * (c.puntaI - c.puntaD) + lado * .012 * e;
     const atraso = -.28 * agacha;
     let alto = .47 - .61 * agacha - .019 * (1 - salto) * e + brinco;
+    const esperaApoyo = apoyo && this.paso?.p === apoyo;
     for (const [i, p] of this.piernas.entries()) {
-      const sube = i ? subeD : subeI, patea = i ? pateaD : pateaI, punta = i ? c.puntaD : c.puntaI;
+      const sube = esperaApoyo ? 0 : (i ? subeD : subeI);
+      const patea = esperaApoyo ? 0 : (i ? pateaD : pateaI);
+      const punta = i ? c.puntaD : c.puntaI;
       p.meta.x += p.signo * (.018 * sube + .25 * patea + .19 * punta + .13 * c.abrir);
       p.meta.y += .148 * sube + .15 * patea + brinco;
       p.meta.z += .115 * sube + .03 * patea;

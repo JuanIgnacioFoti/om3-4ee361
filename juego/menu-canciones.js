@@ -6,6 +6,7 @@
 /** Los filtros, en el orden en que salen. Uno de grupo sin canciones no se muestra. */
 export const FILTROS = [
   { id: 'todas', nombre: 'Todas', cumple: () => true },
+  { id: 'brasil', nombre: 'Brasil', cumple: (c) => c.grupo === 'brasil' },
   { id: 'amor', nombre: 'De amor', cumple: (c) => c.grupo === 'amor' },
   { id: 'saltar', nombre: 'Para saltar', cumple: (c) => c.grupo === 'saltar' },
   { id: 'tristes', nombre: 'Para cantar a los gritos', cumple: (c) => c.grupo === 'tristes' },

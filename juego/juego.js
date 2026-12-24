@@ -114,6 +114,7 @@ function alMenu(id, ...renglones) {
   transmite = false;
   esc.cartel(...renglones);
   esc.animo = .65;
+  esc.parteFuerte = null;
   tranquilos();
   pantalla(id);
 }
@@ -202,7 +203,7 @@ function pintarMenu() {
 }
 
 function verRecords() {
-  alMenu('records', 'RÉCORDS');
+  alMenu('records', 'LEADER', 'BOARD');
   pintarRecords();
   nube.traer().then(pintarRecords);
 }
@@ -527,6 +528,7 @@ function cuadroShow(dt) {
     if (s.publico < .42) { globo(uno(frases(false)), true); if (s.publico < .3) musica.abuchear(.6); } else if (s.publico > .6) globo(uno(frases(true)));
   }
   esc.animo += (s.publico - esc.animo) * Math.min(1, dt * 2);
+  esc.parteFuerte = !!c.pasos.findLast((p) => p.t <= t)?.fuerte && s.publico > .5;      // algunos lugares festejan en el estribillo (si va bien)
 
   // Carteles de turno
   const viene = s.cambios.find((x) => x.t > t && x.t - t < AVISO);
@@ -595,6 +597,22 @@ function contarCoronas(id) {
   return `Ya tenés ${coronasDe(yo.coronas)} y vas en el puesto ${g.findIndex((x) => empatan(x, yo)) + 1} de la general.`;
 }
 
+/**
+ * En grupo, además, lo que hizo cada quien va a su tabla individual, para que puedan competir aunque jueguen siempre juntos. Solo si el puntaje es
+ * todo suyo y se puede comparar: cantando a la vez hay un solo micrófono, y en el show hay que haber cantado y bailado. Devuelve quién quedó con el
+ * récord individual ({ id, puntos }) o null.
+ */
+function anotarPropios(s, por) {
+  if (s.solo || (s.siempre === TODAS && op.modo !== 'baile')) return null;
+  const tabla = { ...tablaActual(s.c.id), cuantos: 1 }, primera = () => mejores(nube.todos(), tabla)[0], antes = primera();
+  for (const p of por) {
+    if (op.modo === 'show' && (p.canto === undefined || p.baile === undefined)) continue;
+    nube.anotar({ ...tabla, equipo: p.id, puntos: p.puntos, canto: p.canto ?? null, baile: p.baile ?? null });
+  }
+  const ahora = primera();
+  return ahora && ahora.puntos > (antes?.puntos ?? 0) ? { id: ahora.equipo, puntos: ahora.puntos } : null;
+}
+
 const promedio = (l) => { const x = l.filter((v) => v !== undefined); return x.length ? x.reduce((a, b) => a + b, 0) / x.length : null; };
 
 /** La línea técnica del final, para saber cómo anduvo en cada aparato. Si algo falla queda vacía: nunca puede frenar el resultado. */
@@ -608,6 +626,7 @@ function terminar() {
   const s = show, c = s.c, por = s.gente.map((g) => ({ id: g, nombre: nombreDe(g), color: colorDe(g), puntos: puntosDe(g), canto: s.canto[g]?.promedio, baile: s.baile[g]?.promedio }));
   const total = Math.round(por.reduce((a, b) => a + b.puntos, 0) / por.length), n = estrellas(total), equipo = equipoDe(s.gente);
   const r = nube.anotar({ ...tablaActual(), equipo, puntos: total, canto: promedio(por.map((p) => p.canto)), baile: promedio(por.map((p) => p.baile)) });
+  const propio = anotarPropios(s, por);
   musica.parar(.8);
   esc.agachadoMeta = 0;
   hud.limpiar();
@@ -616,12 +635,12 @@ function terminar() {
   $('titular').textContent = TITULARES[n];
   $('estrellas').innerHTML = '★'.repeat(n) + (n < 5 ? `<span>${'★'.repeat(5 - n)}</span>` : '');
   $('total').innerHTML = `${numero(total)} puntos${r.record ? ` <mark>¡Récord!${coronaNueva(r, equipo) ? ' +1 corona' : ''}</mark>` : ''}`;
-  $('cuenta').textContent = `${contarRecord(r, equipo, total, s.solo)}${s.solo && coronaNueva(r, equipo) ? ` ${contarCoronas(s.gente[0])}` : ''}`;
+  $('cuenta').textContent = `${contarRecord(r, equipo, total, s.solo)}${s.solo && coronaNueva(r, equipo) ? ` ${contarCoronas(s.gente[0])}` : ''}${propio ? ` Y el récord individual ahora es de ${nombreDe(propio.id)}, con ${numero(propio.puntos)}.` : ''}`;
   s.gana = por.reduce((a, b) => (b.puntos > a.puntos ? b : a)).id;
   s.fin = performance.now();
   s.firme = 0;
   pantalla('final');                              // primero que se vea: si algo de lo que sigue falla, el resultado ya está
-  pintarPodio($('detalle'), { por, records: r.record ? s.gente : [] });
+  pintarPodio($('detalle'), { por, records: r.record ? s.gente : propio ? [propio.id] : [] });
   const tabla = () => { if (etapa === 'final' && show === s) pintarTabla($('top'), { filas: mejores(nube.todos(), tablaActual(c.id)), resaltar: equipo, nombreDe }); };
   s.fotos = s.fotos.filter(Boolean);
   $('fotos').replaceChildren(...s.fotos.map((f) => f.c));
@@ -630,8 +649,9 @@ function terminar() {
   esc.cartel(numero(total), '★'.repeat(n) || '…');
   transmite = false;
   esc.animo = n / 5;
-  if (n >= 3 || r.record) { esc.tirarConfeti(); musica.festejar(1); } else if (n < 2) musica.abuchear(.8);
-  window.__resultado = { total, estrellas: n, por, record: r, detector: cam.donde, porSegundo: cam.porSegundo, demora: cam.demora };
+  esc.parteFuerte = null;
+  if (n >= 3 || r.record || propio) { esc.tirarConfeti(); musica.festejar(1); } else if (n < 2) musica.abuchear(.8);
+  window.__resultado = { total, estrellas: n, por, record: r, propio, detector: cam.donde, porSegundo: cam.porSegundo, demora: cam.demora };
   $('estado-final').textContent = '';
   $('con-brazos').hidden = op.modo === 'canto';
   $('con-brazos').textContent = `También ${s.solo ? 'podés' : 'pueden'} levantar los brazos dos segundos para ir de nuevo.`;

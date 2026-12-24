@@ -1,4 +1,4 @@
-/* Las tablas de récords (tabla.js): la chica de cada canción y el ranking de pantalla entera. */
+/* Las tablas (tabla.js): la chica de cada canción y el leaderboard de pantalla entera. */
 .tb-vacia { margin: 0; padding: 10px 12px; border: 2px dashed #4b3d8a; border-radius: 14px; color: var(--tenue); text-align: center; list-style: none; }
 
 /* ---------- Una tabla: puesto, colores, nombres y puntos ---------- */
@@ -25,61 +25,90 @@
 @media (max-width: 480px) { .tb-ustedes { display: none; } .tb-tabla .tb-quien { white-space: normal; line-height: 1.15; } }     /* parado: el lugar es para los nombres */
 .tb-salto { color: var(--tenue); text-align: center; line-height: .8; }
 
-/* ---------- El ranking ---------- */
+/* ---------- El leaderboard ---------- */
 /* En su .pantalla: a todo el ancho (respetando el área segura del iPhone) y a todo el alto, con el título y los botones de la pantalla
-   en su lugar y cada mitad que se desliza sola */
+   en su lugar. Acostado: arriba los selectores y abajo dos columnas que se deslizan solas, la tabla y las canciones. */
 .pantalla:has(.tb-ranking) { width: min(1060px, calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right))); height: calc(100dvh - 24px);
   display: flex; flex-direction: column; }
 .pantalla:has(.tb-ranking) > :has(> .tb-ranking) { flex: 1 1 auto; min-height: 0; }
-.tb-ranking { height: 100%; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-rows: auto minmax(0, 1fr);
-  grid-template-areas: "cabeza cabeza" "general canciones"; gap: 12px 20px; text-align: left; }
-.tb-ranking h2, .tb-ranking h3 { margin: 0; }
-.tb-ranking h3 { font-size: 21px; margin-bottom: 6px; }
-.tb-cabeza { grid-area: cabeza; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
-.tb-estado { margin: 0; display: flex; align-items: center; gap: 7px; color: var(--tenue); font-size: 15px; }
-.tb-estado::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #58d08a; }
+.pantalla:has(.tb-ranking) > .fila:last-child { margin-top: 12px; }
+.tb-ranking { height: 100%; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "cabeza cabeza" "tablon canciones"; gap: 10px 20px; text-align: left; }
+.tb-ranking h3 { margin: 0; font-size: 21px; line-height: 1.15; }
+.tb-sobre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 8px; }
+.tb-tablon, .tb-canciones { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4b3d8a transparent; }
+.tb-tablon { grid-area: tablon; } .tb-canciones { grid-area: canciones; }
+
+/* Arriba: cuántas y el modo, dos selectores; abajo de ellos, cómo se cuenta */
+.tb-cabeza { grid-area: cabeza; display: grid; gap: 6px; }
+.tb-filtros { display: flex; gap: 10px; }
+.tb-cuantos, .tb-modos { display: flex; gap: 4px; min-width: 0; padding: 4px; border-radius: 15px; background: #1a1438; }
+.tb-cuantos { flex: 5 1 0; } .tb-modos { flex: 4 1 0; }
+.tb-filtro { flex: 1 1 0; min-width: 0; min-height: 42px; padding: 4px 6px; border: 2px solid transparent; border-radius: 11px; background: transparent; color: var(--tenue);
+  font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-filtro:hover { background: #2e2460; color: var(--crema); }
+.tb-filtro.elegido { border-color: var(--oro); background: #44368c; color: var(--crema); }
+.tb-explica { margin: 0; color: var(--tenue); font-size: 14px; line-height: 1.25; }
+.tb-estado { display: inline-flex; align-items: center; gap: 6px; color: var(--tenue); font-size: 14px; white-space: nowrap; }
+.tb-estado:empty { display: none; }
+.tb-estado::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #58d08a; }
 .tb-estado.aparato { color: #ffc98a; } .tb-estado.aparato::before { background: #ff9a4d; }
 .tb-estado.cargando::before { background: var(--tenue); animation: tb-late .6s ease-in-out infinite alternate; }
 .tb-estado.solo::before { background: var(--tenue); }          /* sin base: ni global ni sin internet, solo este aparato */
-.tb-general, .tb-canciones { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4b3d8a transparent; }
-.tb-general { grid-area: general; } .tb-canciones { grid-area: canciones; }
-.tb-explica { margin: -2px 0 8px; color: var(--tenue); font-size: 14px; line-height: 1.25; }
 
-/* La general */
+/* Los retratos de un equipo, uno encima del otro como en una foto grupal */
+.tb-caras { --cara: 44px; display: flex; flex: none; }
+.tb-caras.grandes { --cara: 62px; }
+.tb-caras.grandes[data-n="2"] { --cara: 54px; } .tb-caras.grandes[data-n="3"] { --cara: 46px; } .tb-caras.grandes[data-n="4"] { --cara: 40px; }
+.tb-caras[data-n="3"], .tb-caras[data-n="4"] { --cara: 36px; }
+.tb-cara { width: var(--cara); height: var(--cara); border-radius: 50%; box-shadow: 0 0 0 2px #1a1436, 0 0 0 5px var(--c); }
+.tb-cara + .tb-cara { margin-left: calc(var(--cara) * -.22); }
+
+/* El podio: la primera al medio y más alta; el escalón lleva los colores del equipo */
+.tb-podio { display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin: 0 0 10px; padding: 0; list-style: none; }
+.tb-podio:empty { display: none; }
+.tb-escalon { flex: 0 1 calc((100% - 16px) / 3); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px 0;
+  border-radius: 18px 18px 10px 10px; background: #2a2058; text-align: center; overflow: hidden; }
+.tb-escalon[data-puesto="1"] { background: color-mix(in srgb, var(--oro) 18%, #2a2058); }
+.tb-escalon .tb-caras { margin: 4px 0 3px; }
+.tb-escalon .tb-quien { max-width: 100%; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; white-space: normal; font-size: 17px; line-height: 1.15; }
+.tb-escalon .tb-coronas { font-size: 24px; }
+.tb-escalon[data-puesto="1"] .tb-coronas { font-size: 28px; color: var(--oro); }
+.tb-escalon .tb-detalle { font-size: 13px; line-height: 1.15; }
+.tb-escalon .tb-puesto { order: 1; align-self: stretch; margin: 6px -6px 0; display: grid; place-items: center; height: 26px; background: var(--franja); color: #1a1436;
+  font-size: 20px; text-shadow: 0 1px 0 #ffffff70; }
+.tb-escalon[data-puesto="1"] .tb-puesto { height: 50px; font-size: 26px; }
+.tb-escalon[data-puesto="2"] .tb-puesto { height: 36px; }
+
+/* El resto, una fila por persona o por equipo */
 .tb-lista { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.tb-persona { display: grid; grid-template-columns: 2.1em 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 54px; padding: 5px 14px 5px 6px;
-  border-radius: 14px; background: #2a2058; border-left: 5px solid var(--c); }
-.tb-persona .tb-puesto { font-size: 22px; }
-.tb-persona[data-puesto="1"] { background: color-mix(in srgb, var(--oro) 18%, #2a2058); }
-.tb-persona[data-puesto="1"] .tb-puesto { color: var(--oro); font-size: 26px; }
-.tb-cara { width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 0 3px var(--c); }
-.tb-persona .tb-quien { display: flex; flex-direction: column; line-height: 1.1; white-space: normal; }
-.tb-persona .tb-quien b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c); font-size: 19px; }
+.tb-persona { position: relative; display: grid; grid-template-columns: 2em auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 54px;
+  padding: 5px 14px 5px 6px; border-radius: 14px; background: #2a2058; overflow: hidden; }
+.tb-persona::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: var(--franja); opacity: .85; }
+.tb-persona .tb-puesto { font-size: 21px; }
+.tb-persona .tb-caras { margin-left: 4px; }
+.tb-persona .tb-quien { display: flex; flex-direction: column; line-height: 1.12; white-space: normal; }
+.tb-persona .tb-quien b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; }
+.tb-ranking[data-equipos="no"] .tb-persona .tb-quien b { color: var(--c); font-size: 19px; }
 .tb-detalle { color: var(--tenue); font-size: 14px; font-weight: 400; }
-.tb-coronas { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
+.tb-coronas { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 22px; font-variant-numeric: tabular-nums; }
 .tb-coronas.ninguna { opacity: .4; }
-.tb-persona .tb-puntos { min-width: 2.6em; font-size: 26px; }
 
-/* Los filtros */
-.tb-filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-.tb-modos, .tb-cuantos { display: flex; flex: 1 1 auto; gap: 5px; }
-.tb-filtro { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 5px 8px; border: 3px solid transparent; background: #33286a; color: var(--crema); font-size: 16px; white-space: nowrap; }
-.tb-filtro:hover { background: #3e317d; }
-.tb-filtro.elegido { border-color: var(--oro); background: #44368c; }
-
-/* Cada canción: se toca para jugarla */
+/* Cada canción: se toca para jugarla. Con muchas, el navegador no dibuja las que no se ven. */
 .tb-temas { display: grid; gap: 8px; }
 .tb-cuenta { margin: 0; color: var(--tenue); font-size: 14px; }
 .tb-tema { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "titulo jugar" "tabla tabla"; align-items: center; gap: 6px 10px;
-  padding: 9px 12px 10px; border: 2px solid #3d3173; border-radius: 16px; background: #251c4f; color: var(--crema); font-size: 16px; text-align: left; }
+  padding: 9px 12px 10px; border: 2px solid #3d3173; border-radius: 16px; background: #251c4f; color: var(--crema); font-size: 16px; text-align: left;
+  content-visibility: auto; contain-intrinsic-size: auto 150px; }
 .tb-tema:hover { background: #2e2460; border-color: #5a4aa6; }
-.tb-tema.sin { border-style: dashed; grid-template-areas: "titulo jugar" "estreno estreno"; }
+.tb-tema.sin { border-style: dashed; grid-template-areas: "titulo jugar" "estreno estreno"; contain-intrinsic-size: auto 80px; }
 .tb-titulo { grid-area: titulo; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
 .tb-titulo b { font-size: 18px; }
 .tb-titulo small { color: var(--tenue); font-size: 14px; font-weight: 400; }
 .tb-tema .tb-tabla { grid-area: tabla; }
 .tb-tabla.chica { font-size: 15px; gap: 3px; }
 .tb-tabla.chica .tb-fila { min-height: 30px; padding-block: 2px; background: #2f2564; }
+.tb-de-tabla { align-self: center; padding: 0 8px; border-radius: 8px; background: #3a2e78; color: var(--crema); font-size: 13px; font-weight: 600; line-height: 20px; white-space: nowrap; }
 .tb-estrenala { grid-area: estreno; color: var(--oro); font-weight: 700; }
 .tb-jugar { grid-area: jugar; padding: 4px 10px; border-radius: 10px; background: var(--rojo); font-size: 15px; font-weight: 700; white-space: nowrap; }
 .tb-tema:hover .tb-jugar { background: #e5444e; }
@@ -89,29 +118,80 @@
 /* Parado: una columna y la pantalla entera se desliza */
 @media (orientation: portrait) {
   .pantalla:has(.tb-ranking) { height: auto; display: block; }
-  .tb-ranking { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "cabeza" "general" "canciones"; }
-  .tb-general, .tb-canciones { overflow: visible; }
+  .tb-ranking { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "cabeza" "tablon" "canciones"; gap: 14px; }
+  .tb-tablon, .tb-canciones { overflow: visible; }
 }
-@media (max-width: 480px) {
-  .tb-filtro { font-size: 14px; padding-inline: 4px; }
-  .tb-persona { grid-template-columns: 1.8em 38px minmax(0, 1fr) auto; gap: 7px; padding-right: 10px; }
-  .tb-cara { width: 38px; height: 38px; }
-  .tb-persona .tb-puntos { min-width: 0; font-size: 23px; }
+@media (max-width: 600px) {
+  .tb-filtros { flex-direction: column; gap: 6px; }
+  .tb-cuantos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tb-cuantos .tb-filtro:nth-child(-n+2) { grid-column: span 3; } .tb-cuantos .tb-filtro:nth-child(n+3) { grid-column: span 2; }
+  .tb-filtro { min-height: 40px; font-size: 15px; }
+  .tb-explica { font-size: 13px; }
+  .tb-podio { gap: 6px; }
+  .tb-escalon { flex-basis: calc((100% - 12px) / 3); padding-inline: 4px; }
+  .tb-escalon .tb-puesto { margin-inline: -4px; }
+  .tb-caras.grandes { --cara: 52px; }
+  .tb-caras.grandes[data-n="2"] { --cara: 42px; } .tb-caras.grandes[data-n="3"] { --cara: 33px; } .tb-caras.grandes[data-n="4"] { --cara: 26px; }
+  .tb-escalon .tb-quien { font-size: 15px; } .tb-escalon .tb-coronas { font-size: 21px; } .tb-escalon[data-puesto="1"] .tb-coronas { font-size: 24px; }
+  .tb-escalon .tb-detalle { font-size: 12px; }
+  .tb-persona { grid-template-columns: 1.6em auto minmax(0, 1fr) auto; gap: 8px; padding-right: 10px; }
+  .tb-caras { --cara: 38px; } .tb-caras[data-n="3"], .tb-caras[data-n="4"] { --cara: 28px; }
+  .tb-persona .tb-quien b { font-size: 16px; white-space: normal; }
+  .tb-escalon .tb-quien { -webkit-line-clamp: 4; }
+  /* Los equipos, parado: las caras arriba con las coronas y los nombres abajo, a lo ancho */
+  .tb-ranking[data-equipos="si"] .tb-persona { grid-template-columns: 1.6em minmax(0, 1fr) auto; grid-template-areas: "puesto caras coronas" "puesto quien quien";
+    row-gap: 3px; padding-block: 7px 9px; }
+  .tb-ranking[data-equipos="si"] .tb-persona > .tb-puesto { grid-area: puesto; }
+  .tb-ranking[data-equipos="si"] .tb-persona > .tb-caras { grid-area: caras; --cara: 32px; }
+  .tb-ranking[data-equipos="si"] .tb-persona > .tb-quien { grid-area: quien; }
+  .tb-ranking[data-equipos="si"] .tb-persona > .tb-coronas { grid-area: coronas; }
+  .tb-ranking[data-equipos="no"] .tb-persona .tb-quien b { font-size: 17px; }
   .tb-detalle { font-size: 13px; }
 }
-/* Celu acostado */
-@media (max-height: 480px) {
-  .tb-ranking { gap: 8px 16px; }
-  .tb-ranking h3 { font-size: 18px; margin-bottom: 4px; }
-  .tb-explica { font-size: 12px; margin-bottom: 6px; }
-  .tb-persona { min-height: 46px; padding-block: 3px; grid-template-columns: 1.9em 36px minmax(0, 1fr) auto; gap: 8px; }
+/* Celu acostado: todo más justo, para que la tabla y las canciones tengan lugar */
+@media (max-height: 480px) and (orientation: landscape) {
+  .pantalla:has(.tb-ranking) > h2 { margin-bottom: 6px; }
+  .pantalla:has(.tb-ranking) > .fila:last-child { margin-top: 8px; }
+  .pantalla:has(.tb-ranking) > .fila:last-child button { padding: 6px 18px; font-size: 16px; }
+  .tb-empate { display: none; }
+  .tb-sobre { margin-bottom: 4px; gap: 0 10px; }
+  .tb-estado { font-size: 12px; }
+  .tb-ranking { gap: 6px 16px; }
+  .tb-cabeza { gap: 4px; }
+  .tb-cuantos, .tb-modos { padding: 3px; gap: 2px; border-radius: 12px; }
+  .tb-filtros { gap: 8px; }
+  .tb-filtro { min-height: 34px; padding: 2px 4px; font-size: 14px; border-radius: 9px; }
+  .tb-explica { font-size: 12px; line-height: 1.2; }
+  .tb-ranking h3 { font-size: 16px; margin-bottom: 4px; }
+  .tb-cuenta { font-size: 12px; }
+  .tb-podio { margin-bottom: 6px; gap: 6px; }
+  .tb-escalon { padding-top: 6px; gap: 1px; border-radius: 14px 14px 8px 8px; }
+  .tb-caras.grandes { --cara: 38px; }
+  .tb-caras.grandes[data-n="2"] { --cara: 34px; } .tb-caras.grandes[data-n="3"] { --cara: 30px; } .tb-caras.grandes[data-n="4"] { --cara: 26px; }
+  .tb-escalon .tb-caras { margin: 3px 0 2px; }
+  .tb-escalon .tb-quien { -webkit-line-clamp: 2; font-size: 13px; line-height: 1.1; }
+  .tb-escalon .tb-coronas { font-size: 18px; } .tb-escalon[data-puesto="1"] .tb-coronas { font-size: 20px; }
+  .tb-escalon .tb-detalle { font-size: 11px; }
+  .tb-escalon .tb-puesto { margin-top: 3px; height: 16px; font-size: 14px; }
+  .tb-escalon[data-puesto="1"] .tb-puesto { height: 30px; font-size: 18px; }
+  .tb-escalon[data-puesto="2"] .tb-puesto { height: 22px; }
+  .tb-persona { min-height: 44px; padding-block: 3px; grid-template-columns: 1.7em auto minmax(0, 1fr) auto; gap: 8px; }
+  .tb-caras { --cara: 34px; } .tb-caras[data-n="3"], .tb-caras[data-n="4"] { --cara: 26px; }
+  .tb-persona .tb-puesto { font-size: 17px; }
+  .tb-persona .tb-quien b { font-size: 15px; } .tb-ranking[data-equipos="no"] .tb-persona .tb-quien b { font-size: 16px; }
   .tb-detalle { font-size: 12px; }
-  .tb-cara { width: 36px; height: 36px; }
-  .tb-persona .tb-quien b { font-size: 17px; } .tb-persona .tb-puntos { font-size: 22px; }
-  .tb-filtros { gap: 5px; margin-bottom: 7px; }
-  .tb-filtro { font-size: 14px; padding-inline: 4px; }
-  .tb-tabla { font-size: 15px; }
-  .tb-fila { min-height: 30px; padding-block: 1px; }
+  .tb-coronas { font-size: 18px; }
+  .tb-tema { padding: 6px 10px 7px; gap: 4px 8px; contain-intrinsic-size: auto 120px; }
+  .tb-titulo b { font-size: 16px; } .tb-titulo small { font-size: 12px; }
+  .tb-tabla { font-size: 14px; }
+  .tb-tabla.chica .tb-fila { min-height: 26px; padding-block: 1px; }
+}
+
+/* Más bajito todavía (el iPhone con las barras del navegador): el podio sin el detalle de los puntos, que está en el aria-label */
+@media (max-height: 360px) and (orientation: landscape) {
+  .tb-escalon .tb-detalle { display: none; }
+  .tb-escalon .tb-quien { -webkit-line-clamp: 1; }
+  .tb-tabla.chica .tb-fila:nth-child(n+3) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

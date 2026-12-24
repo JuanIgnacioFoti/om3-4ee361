@@ -449,6 +449,8 @@ export class Escenario {
     const n = this.gente = this.liviano ? 36 : 64;
     const mat = (o) => new THREE.MeshStandardMaterial({ roughness: .75, ...o });
     const medio = (r, a = 14, b = 8) => new THREE.SphereGeometry(r, a, b, 0, Math.PI * 2, 0, Math.PI / 2);
+    // Una pluma del tocado de carnaval: parada sobre la cabeza e inclinada para armar el abanico.
+    const pluma = (giro, largo) => new THREE.SphereGeometry(.5, 6, 5).scale(.058, largo, .022).translate(0, .1 + largo / 2, 0).rotateZ(giro);
     const g = {
       cuerpo: new THREE.CapsuleGeometry(.15, .3, 3, 10), cabeza: new THREE.SphereGeometry(.145, 14, 12),
       brazo: new THREE.CapsuleGeometry(.042, .25, 2, 8).translate(0, -.165, 0),
@@ -458,6 +460,7 @@ export class Escenario {
       sombrero: juntar([new THREE.CylinderGeometry(.23, .23, .018, 22)], [new THREE.CylinderGeometry(.11, .135, .12, 16), 0, .065, 0]),
       gorra: juntar([medio(.152)], [new THREE.BoxGeometry(.2, .016, .15), 0, .006, -.18]),
       orejeras: juntar([new THREE.TorusGeometry(.152, .016, 6, 14, Math.PI)], [new THREE.SphereGeometry(.058, 10, 8), -.152, 0, 0], [new THREE.SphereGeometry(.058, 10, 8), .152, 0, 0]),
+      plumas: juntar([new THREE.TorusGeometry(.15, .02, 6, 16), 0, 0, 0, Math.PI / 2], ...[-.95, -.62, -.31, 0, .31, .62, .95].map((a) => [pluma(a, .24 - Math.abs(a) * .06)])),
       lentes: juntar([new THREE.CylinderGeometry(.055, .055, .016, 14), -.062, 0, 0], [new THREE.CylinderGeometry(.055, .055, .016, 14), .062, 0, 0], [new THREE.BoxGeometry(.04, .012, .014)], [new THREE.BoxGeometry(.012, .012, .13), -.118, 0, .065], [new THREE.BoxGeometry(.012, .012, .13), .118, 0, .065]),
       flotador: new THREE.TorusGeometry(.18, .065, 8, 20).rotateX(Math.PI / 2),
       bufanda: juntar([new THREE.TorusGeometry(.105, .046, 8, 16), 0, 0, 0, Math.PI / 2], [new THREE.BoxGeometry(.085, .26, .035), .05, -.14, .115, .12, 0, .1]),
@@ -520,7 +523,7 @@ export class Escenario {
       if (l.peinado === 'rodete') lugar.rodete = agregar('rodete', i, pelo);
       if (l.peinado === 'jopo') lugar.jopo = agregar('jopo', i, pelo);
       l.sombrero = pesado(r, c.cabeza);
-      const colorCabeza = r.uno(c.colorCabeza ?? ['#d8323c']);
+      const colorCabeza = r.uno((l.sombrero === 'plumas' && c.colorPlumas) || (c.colorCabeza ?? ['#d8323c']));
       if (l.sombrero !== 'nada') lugar[l.sombrero] = agregar(l.sombrero, i, colorCabeza);
       if (l.sombrero === 'gorro' || l.sombrero === 'lana') lugar.pompon = agregar('pompon', i, l.sombrero === 'lana' ? r.uno(['#ffffff', '#ffd23f', '#ff6b8a']) : '#ffffff');
       for (const [extra, chance] of Object.entries(c.extras)) if (r() < chance && !(extra === 'lentes' && l.sombrero !== 'nada')) lugar[extra] = agregar(extra, i, r.uno(c.colorExtras[extra] ?? ['#1b1b22']));
@@ -573,6 +576,7 @@ export class Escenario {
       pon(P.lana, d.lana, hx, yh + .01, z, 0, 0, ladea, ch);
       pon(P.sombrero, d.sombrero, hx, yh + .09 * ch, z, .08, 0, ladea + Math.sin(t * 2.2 + l.f) * .05, ch);
       pon(P.gorra, d.gorra, hx, yh + .02 * ch, z, 0, l.f > 3 ? Math.PI : 0, ladea, ch);
+      pon(P.plumas, d.plumas, hx, yh + .03 * ch, z, .1, 0, ladea + Math.sin(t * 3 + l.f) * .06, ch);
       pon(P.orejeras, d.orejeras, hx, yh + .02, z, 0, 0, ladea, ch);
       pon(P.lentes, d.lentes, hx, yh + .115 * ch, z + .045, .75, 0, ladea, ch);
       pon(P.bufanda, d.bufanda, x, arriba - .02, z, 0, 0, 0, l.ancho * .95);

@@ -1,4 +1,4 @@
-Los seis modelos GLB y los retratos WebP se ofrecen bajo CC0 1.0 Universal.
+Los siete modelos GLB y los retratos WebP se ofrecen bajo CC0 1.0 Universal.
 Geometría generada con modelos-fuente/skins.py y retratos con personajes/retratos.mjs.
 
 https://creativecommons.org/publicdomain/zero/1.0/legalcode.es

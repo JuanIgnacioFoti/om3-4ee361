@@ -1,5 +1,5 @@
-// El selector: cuántas juegan (1 a 4) y con qué personaje cada una. Solo dibuja y avisa; lo elegido lo guarda el juego.
-// Arriba van los lugares, de izquierda a derecha como se paran frente a la cámara, y abajo los seis retratos. Le toca elegir al primer lugar
+// El selector: cuántos juegan (1 a 4) y con qué personaje cada quien. Solo dibuja y avisa; lo elegido lo guarda el juego.
+// Arriba van los lugares, de izquierda a derecha como se paran frente a la cámara, y abajo los retratos (siete, en dos filas o en una). Le toca elegir al primer lugar
 // vacío; tocar un lugar (o un personaje ya elegido) lo marca para cambiarlo, y tocar otro lugar después los cambia de lado.
 import { SKINS, MAXIMO, colorDe, archivoDe } from '../comun/skins.js';
 
@@ -31,17 +31,17 @@ export function tocar({ cuantos, elegidas, cursor = null }, toque) {
   }
   if (c !== null) l[c] = toque.id;                                 // reemplaza al del lugar marcado
   else if (l.length < cuantos) l = [...l, toque.id];               // el primer lugar vacío
-  else l[cuantos - 1] = toque.id;                                  // todas listas y nada marcado: cambia la última
+  else l[cuantos - 1] = toque.id;                                  // todo lleno y nada marcado: cambia el último
   return { cuantos, elegidas: l, cursor: null };
 }
 
 /** A qué lugar le toca elegir ahora: el marcado, el primero vacío o null si están todas. */
 export const turnoDe = ({ cuantos, elegidas, cursor = null }) => cursor ?? (elegidas.length < cuantos ? elegidas.length : null);
 
-/** Cómo se dice cada lugar, de izquierda a derecha de la pantalla. */
+/** Cómo se dice cada lugar, de izquierda a derecha de la pantalla («el lugar de la izquierda»: puede jugar cualquiera). */
 export function ladoDe(k, cuantos) {
-  return [[''], ['la de la izquierda', 'la de la derecha'], ['la de la izquierda', 'la del medio', 'la de la derecha'],
-    ['la de la izquierda', 'la segunda', 'la tercera', 'la de la derecha']][cuantos - 1]?.[k] ?? '';
+  return [[''], ['el de la izquierda', 'el de la derecha'], ['el de la izquierda', 'el del medio', 'el de la derecha'],
+    ['el de la izquierda', 'el segundo', 'el tercero', 'el de la derecha']][cuantos - 1]?.[k] ?? '';
 }
 
 // ---------- El retrato ----------
@@ -92,11 +92,11 @@ function armar(donde) {
   const nuevo = (tag, clase, extra = {}) => Object.assign(document.createElement(tag), { className: clase, ...extra });
   const raiz = nuevo('div', 'sk');
   const cuantas = nuevo('div', 'sk-cuantas', { role: 'group' });
-  cuantas.setAttribute('aria-label', '¿Cuántas juegan?');
-  cuantas.append(nuevo('span', 'sk-titulo', { textContent: '¿Cuántas?' }));
+  cuantas.setAttribute('aria-label', '¿Cuántos juegan?');
+  cuantas.append(nuevo('span', 'sk-titulo', { textContent: '¿Cuántos?' }));
   const a = { raiz, cursor: null, botonesCuantos: [], lugares: [], cartas: new Map() };
   for (let n = 1; n <= MAXIMO; n++) {
-    const b = nuevo('button', 'sk-cuantos', { type: 'button', textContent: n === 1 ? 'Sola' : `De a ${n}` });
+    const b = nuevo('button', 'sk-cuantos', { type: 'button', textContent: n === 1 ? 'Individual' : `De a ${n}` });
     b.dataset.cuantos = n;
     b.onclick = () => tocarYAvisar(a, { cuantos: n });
     a.botonesCuantos.push(b);
@@ -122,7 +122,8 @@ function armar(donde) {
     a.cartas.set(s.id, b);
     grilla.append(b);
   }
-  // Con el teclado: Tab pasa de una fila a la otra y las flechas se mueven dentro de cada una.
+  // Con el teclado: Tab pasa de una fila a la otra y las flechas se mueven dentro de cada una (en los retratos, arriba y abajo según cuántos
+  // entran por fila, que lo dice el CSS en --por-fila).
   const flechas = (fila, cuantasPorFila) => fila.addEventListener('keydown', (ev) => {
     const lista = [...fila.querySelectorAll('button:not([hidden])')], i = lista.indexOf(document.activeElement);
     const salto = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cuantasPorFila(), ArrowDown: cuantasPorFila() }[ev.key];
@@ -132,7 +133,7 @@ function armar(donde) {
   });
   flechas(cuantas, () => MAXIMO);
   flechas(lugares, () => MAXIMO);
-  flechas(grilla, () => getComputedStyle(grilla).gridTemplateColumns.split(' ').length);
+  flechas(grilla, () => Math.max(1, Number.parseInt(getComputedStyle(grilla).getPropertyValue('--por-fila'), 10) || SKINS.length));
   raiz.append(cuantas, lugares, ayuda, grilla);
   Object.assign(a, { ayuda, grilla });
   donde.replaceChildren(raiz);
@@ -178,7 +179,7 @@ function actualizar(a) {
     atributo(b, 'aria-pressed', k >= 0);
     pon(b.querySelector('.sk-nombre'), 'textContent', nombreDe(id));
     pon(b.querySelector('.sk-numero'), 'textContent', k >= 0 && cuantos > 1 ? String(k + 1) : k >= 0 ? '✓' : '');
-    atributo(b, 'aria-label', `${nombreDe(id)}${k >= 0 ? (cuantos > 1 ? `, en el lugar ${k + 1}` : ', elegida') : ''}`);
+    atributo(b, 'aria-label', `${nombreDe(id)}${k >= 0 ? (cuantos > 1 ? `, en el lugar ${k + 1}` : ', elegido') : ''}`);
   }
   clase(a.grilla, 'con-turno', turno !== null);
   pon(a.ayuda, 'textContent', ayudaDe({ cuantos, elegidas, cursor: a.cursor }, nombreDe));
@@ -186,9 +187,9 @@ function actualizar(a) {
 
 /** El cartelito de arriba de los retratos: a quién le toca o qué se puede hacer. */
 export function ayudaDe({ cuantos, elegidas, cursor = null }, nombreDe) {
-  if (cursor !== null) return cuantos > 1 ? `Tocá otro personaje para ponerlo en lugar de ${nombreDe(elegidas[cursor])}, o tocá otro lugar para cambiarlas de lado.` : 'Tocá otro personaje para cambiarlo.';
+  if (cursor !== null) return cuantos > 1 ? `Tocá otro personaje para ponerlo en lugar de ${nombreDe(elegidas[cursor])}, o tocá otro lugar para cambiarlos de lado.` : 'Tocá otro personaje para cambiarlo.';
   const t = turnoDe({ cuantos, elegidas });
-  if (t === null) return cuantos > 1 ? '¡Listas! Tocá un lugar si quieren cambiar algo.' : '¡Lista! Si querés otro, tocalo.';
+  if (t === null) return cuantos > 1 ? '¡Listo! Tocá un lugar si quieren cambiar algo.' : '¡Listo! Si querés otro, tocalo.';
   if (cuantos === 1) return 'Elegí tu personaje.';
-  return `Le toca elegir a la ${t + 1}: ${ladoDe(t, cuantos)}.`;
+  return `Le toca elegir al lugar ${t + 1}: ${ladoDe(t, cuantos)}.`;
 }

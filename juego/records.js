@@ -13,18 +13,26 @@ export const mejores = (records, { cancion, modo, cuantos }) =>
 export const empatan = (a, b) => a.coronas === b.coronas && a.puntos === b.puntos;
 
 /**
- * La tabla general, por skin: [{ id, puntos, coronas, canciones }], de mayor a menor. Manda quien tiene más «coronas»: una por cada récord, o sea por
- * cada tabla donde va primera (en equipo, una para cada una). Si empatan, decide «puntos», que suma su mejor show de cada canción (en cualquier modo,
- * sola o en equipo). «canciones» es cuántas tocó.
+ * El leaderboard: [{ equipo, coronas, puntos, canciones }], de mayor a menor. Manda quien tiene más «coronas»: una por cada tabla (canción, modo y
+ * cantidad) donde va primero. Si empatan, decide «puntos», que suma su mejor show de cada canción. «canciones» es cuántas tocó.
+ *   modo      'show' | 'canto' | 'baile', o null para los tres juntos.
+ *   cuantos   null = la general: por persona, con todo lo que hizo (en equipo, la corona es una para cada una).
+ *             1 = la individual: por persona, solo con lo suyo.   2, 3 o 4 = por equipo: parejas, tríos y cuartetos.
+ * «equipo» es un solo id cuando es por persona, así que siempre sirven idsDe(equipo) y nombresDe(equipo).
  */
-export function general(records) {
-  const por = new Map(), de = (id) => por.get(id) ?? por.set(id, { id, mejor: new Map(), coronas: 0 }).get(id), primeros = new Map();
+export function leaderboard(records, { modo = null, cuantos = null } = {}) {
+  const por = new Map(), de = (k) => por.get(k) ?? por.set(k, { equipo: k, mejor: new Map(), coronas: 0 }).get(k), primeros = new Map();
+  const quienes = (r) => (cuantos === null ? idsDe(r.equipo) : [r.equipo]);
   for (const r of records) {
+    if ((modo !== null && r.modo !== modo) || (cuantos !== null && r.cuantos !== cuantos)) continue;
     const k = tablaDe(r), p = primeros.get(k);
     if (!p || r.puntos > p.puntos || (r.puntos === p.puntos && r.fecha < p.fecha)) primeros.set(k, r);
-    for (const id of idsDe(r.equipo)) { const m = de(id).mejor; m.set(r.cancion, Math.max(m.get(r.cancion) ?? 0, r.puntos)); }
+    for (const x of quienes(r)) { const m = de(x).mejor; m.set(r.cancion, Math.max(m.get(r.cancion) ?? 0, r.puntos)); }
   }
-  for (const r of primeros.values()) for (const id of idsDe(r.equipo)) de(id).coronas++;
-  return [...por.values()].map(({ id, mejor, coronas }) => ({ id, coronas, canciones: mejor.size, puntos: [...mejor.values()].reduce((a, b) => a + b, 0) }))
+  for (const r of primeros.values()) for (const x of quienes(r)) de(x).coronas++;
+  return [...por.values()].map(({ equipo, mejor, coronas }) => ({ equipo, coronas, canciones: mejor.size, puntos: [...mejor.values()].reduce((a, b) => a + b, 0) }))
     .sort((a, b) => b.coronas - a.coronas || b.puntos - a.puntos);
 }
+
+/** La general, por persona: [{ id, puntos, coronas, canciones }]. */
+export const general = (records) => leaderboard(records).map(({ equipo, ...x }) => ({ id: equipo, ...x }));

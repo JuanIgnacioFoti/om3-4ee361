@@ -7,6 +7,7 @@ export const SKINS = [
   { id: 'violeta', color: '#c39bff', nombre: 'Violeta' },
   { id: 'naranja', color: '#ff9a4d', nombre: 'Naranja' },
   { id: 'verde', color: '#5fd49a', nombre: 'Verde' },
+  { id: 'lima', color: '#c8f050', nombre: 'Lima' },
 ];
 export const MAXIMO = 4;                          // cuántas personas juegan a la vez, como mucho
 export const TODAS = 'todas';                     // cuando cantan o bailan todas juntas

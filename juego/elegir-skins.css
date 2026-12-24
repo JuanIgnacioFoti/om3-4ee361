@@ -46,9 +46,11 @@
 
 .sk-ayuda { margin: 0; min-height: 1.3em; color: var(--tenue); font-size: 17px; line-height: 1.3; text-align: center; text-wrap: balance; }
 
-/* Los seis */
-.sk-grilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.sk-carta { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; background: #2a2058; border: 3px solid #3d3173; border-radius: 16px; overflow: hidden; }
+/* Los siete: en una fila si hay ancho y poco alto (celu acostado), y si no en dos (4 + 3), centradas para que ninguna quede colgada sola.
+   --por-fila lo lee también elegir-skins.js para las flechas del teclado. */
+.sk-grilla { --por-fila: 4; --entre: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--entre); }
+.sk-carta { position: relative; flex: 0 0 calc((100% - (var(--por-fila) - 1) * var(--entre)) / var(--por-fila)); display: flex; flex-direction: column; min-width: 0;
+  padding: 0; background: #2a2058; border: 3px solid #3d3173; border-radius: 16px; overflow: hidden; }
 .sk-carta:hover { background: #33286a; border-color: color-mix(in srgb, var(--c) 55%, #3d3173); }
 .sk-foto { width: 100%; aspect-ratio: 1; max-height: 170px; }
 .sk-nombre { padding: 3px 4px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c); font-size: 19px; font-weight: 700; text-align: center; }
@@ -59,20 +61,25 @@
 .sk-grilla:not(.con-turno) .sk-carta:not(.elegido) { opacity: .62; }   /* ya están todas: las otras quedan atrás, pero se pueden tocar */
 
 @container (min-width: 540px) {
-  .sk-grilla { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .sk-grilla { --por-fila: 7; }
 }
-/* Con alto de sobra (la compu), de a tres y bien grandes */
+/* Con alto de sobra (la compu, el celu parado), en dos filas y bien grandes */
 @media (min-height: 640px) {
-  .sk-grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .sk-grilla { --por-fila: 4; --entre: 10px; }
   .sk-foto { max-height: clamp(100px, calc(50dvh - 210px), 170px); }
 }
 @container (max-width: 460px) {
   .sk-cuantas { flex-wrap: wrap; }
   .sk-titulo { flex: 1 1 100%; text-align: center; }
-  .sk-cuantos { padding-inline: 4px; font-size: 17px; }
+  .sk-cuantos { padding-inline: 3px; font-size: min(17px, 5.2cqi); }
+  .sk-cuantos[data-cuantos="1"] { flex-grow: 1.45; }                 /* «Individual» es la más larga */
   .sk[data-cuantos="3"] .sk-lugar, .sk[data-cuantos="4"] .sk-lugar { flex-direction: column; gap: 2px; padding: 5px 3px 4px; text-align: center; }
   .sk[data-cuantos="3"] .sk-quien, .sk[data-cuantos="4"] .sk-quien { max-width: 100%; }
-  .sk[data-cuantos="4"] .sk-quien b { font-size: 16px; }
+  .sk[data-cuantos="4"] .sk-quien b { font-size: min(16px, 4.6cqi); }
+  /* De a cuatro por fila quedan angostas: un poco más altas, para que se vea la cara entera, y el nombre más chico */
+  .sk-foto { aspect-ratio: 5 / 6; }
+  .sk-nombre { padding-inline: 2px; font-size: min(15px, 4.6cqi); }
+  .sk-numero { min-width: 26px; height: 26px; font-size: 16px; line-height: 26px; }
 }
 
 /* Celu acostado: todo en el alto que hay, los seis sin scroll */

@@ -7,11 +7,13 @@
 //   luces       { frente, fuerza, relleno, fuerzaRelleno, costados: [izq, der], fuerzaCostados, haces: [...], hacesFuerza,
 //                 ambiente, exposicion }: cada lugar con su luz (lo que falte sale de LUCES en escenario.js).
 //   publico     cómo se viste la gente: { ropa, pelo, piel, brazos: 'piel'|'ropa', peinados: {corto, largo, rodete, pelado,
-//                 afro, jopo: peso}, cabeza: {gorro, lana, sombrero, gorra, orejeras, nada: peso}, colorCabeza,
+//                 afro, jopo: peso}, cabeza: {gorro, lana, sombrero, gorra, orejeras, plumas, nada: peso}, colorCabeza, colorPlumas,
 //                 extras: {lentes, flotador, bufanda, cuello: chance}, colorExtras, mano: {cual: 'vara'|'celu'|'bengala',
 //                 cuanto}, festejo: 'salta'|'aplaude', semilla }.
 //   fuegos      { tipo: 'cielo', z } fuegos artificiales (el escenario busca dónde se ven) o { tipo: 'fuente', puntos }.
 //   camara      { vaiven, ritmo, alto }: cuánto flota la cámara.
+//
+//   cuadro puede mirar escenario.parteFuerte (true/false, si el juego lo avisa): brasil tira papelitos en las partes fuertes.
 //
 //   armar(grupo, { focos, liviano, punto, escenario })   agrega todo adentro de «grupo» (cuando se cambia de lugar, se borra solo).
 //        focos(puntos, radio, colores?)       pone una tira de foquitos que titilan con la música; devuelve { focos, brillo }.
@@ -23,5 +25,6 @@ import { estadio } from './estadio.js';
 import { playa } from './playa.js';
 import { tele } from './tele.js';
 import { nochebuena } from './nochebuena.js';
+import { brasil } from './brasil.js';
 
-export const DECORADOS = { estadio, playa, tele, nochebuena };
+export const DECORADOS = { estadio, playa, tele, nochebuena, brasil };
