@@ -13,7 +13,7 @@ import { Marcador } from './marcador.js';
 import { TEMAS } from './temas/todos.js';
 import { listaDeCanciones, bajarCancion, completarCancion, deCasa } from './canciones.js';
 import { pintarCanciones, cancionesDePrueba } from './menu-canciones.js';
-import { pintarSkins } from './elegir-skins.js';
+import { pintarSkins, retrato } from './elegir-skins.js';
 import { pintarTabla, pintarRanking } from './tabla.js';
 import { pintarPodio } from './podio.js';
 import { equipoDe, idsDe, mejores, general, empatan } from './records.js';
@@ -188,6 +188,7 @@ function pintarMenu() {
   for (const g of ['modo', 'reparto', 'decorado']) {
     [...$(g).children].forEach((b) => { const si = b.dataset.v === (g === 'reparto' ? repartoDe() : op[g]); b.classList.toggle('elegido', si); b.setAttribute('aria-pressed', si); });
   }
+  $('caras').replaceChildren(...op.gente.map((id) => retrato(id)));
   $('lados').textContent = n > 1 ? `De izquierda a derecha: ${op.gente.map(nombreDe).join(' · ')}` : `Juega ${nombreDe(op.gente[0])}`;
   $('con-auriculares').hidden = op.modo === 'baile';
   $('auriculares').checked = op.auriculares;
@@ -589,6 +590,13 @@ function contarCoronas(id) {
 
 const promedio = (l) => { const x = l.filter((v) => v !== undefined); return x.length ? x.reduce((a, b) => a + b, 0) / x.length : null; };
 
+/** La línea técnica del final, para saber cómo anduvo en cada aparato. Si algo falla queda vacía: nunca puede frenar el resultado. */
+function datosDe(s) {
+  try {
+    return `Datos: ${Math.round((cuadros - s.medida[0]) / (performance.now() - s.medida[1]) * 1000)} cuadros · detector ${op.modo === 'canto' ? 'apagado' : `${cam.porSegundo}/s, ${Math.round(cam.demora ?? 0)} ms, ${cam.donde} x${cam.detectores ?? 1}${s.solo || !cam.vistos.total ? '' : `, vio a todos el ${Math.round(cam.vistos.todos / cam.vistos.total * 100)} %`}`}${mic && op.modo !== 'baile' ? ` · voz mínima ${mic.volumenMin.toFixed(4)} ${mic.cancelando ? 'con' : 'sin'} cancelación` : ''} · pantalla prendida: ${despierta()}`;
+  } catch (e) { console.warn(e); return ''; }
+}
+
 function terminar() {
   const s = show, c = s.c, por = s.gente.map((g) => ({ id: g, nombre: nombreDe(g), color: colorDe(g), puntos: puntosDe(g), canto: s.canto[g]?.promedio, baile: s.baile[g]?.promedio }));
   const total = Math.round(por.reduce((a, b) => a + b.puntos, 0) / por.length), n = estrellas(total), equipo = equipoDe(s.gente);
@@ -602,12 +610,16 @@ function terminar() {
   $('estrellas').innerHTML = '★'.repeat(n) + (n < 5 ? `<span>${'★'.repeat(5 - n)}</span>` : '');
   $('total').innerHTML = `${numero(total)} puntos${r.record ? ` <mark>¡Récord!${coronaNueva(r, equipo) ? ' +1 corona' : ''}</mark>` : ''}`;
   $('cuenta').textContent = `${contarRecord(r, equipo, total, s.solo)}${s.solo && coronaNueva(r, equipo) ? ` ${contarCoronas(s.gente[0])}` : ''}`;
+  s.gana = por.reduce((a, b) => (b.puntos > a.puntos ? b : a)).id;
+  s.fin = performance.now();
+  s.firme = 0;
+  pantalla('final');                              // primero que se vea: si algo de lo que sigue falla, el resultado ya está
   pintarPodio($('detalle'), { por, records: r.record ? s.gente : [] });
   const tabla = () => { if (etapa === 'final' && show === s) pintarTabla($('top'), { filas: mejores(nube.todos(), tablaActual(c.id)), resaltar: equipo, nombreDe }); };
   s.fotos = s.fotos.filter(Boolean);
   $('fotos').replaceChildren(...s.fotos.map((f) => f.c));
   $('guardar').hidden = !s.fotos.length;
-  $('datos').textContent = `Datos: ${Math.round((cuadros - s.medida[0]) / (performance.now() - s.medida[1]) * 1000)} cuadros · detector ${op.modo === 'canto' ? 'apagado' : `${cam.porSegundo}/s, ${Math.round(cam.demora ?? 0)} ms, ${cam.donde} x${cam.detectores ?? 1}${s.solo || !cam.vistos.total ? '' : `, vio a todos el ${Math.round(cam.vistos.todos / cam.vistos.total * 100)} %`}`}${mic && op.modo !== 'baile' ? ` · voz mínima ${mic.umbral.toFixed(4)} ${mic.conCancelacion ? 'con' : 'sin'} cancelación` : ''} · pantalla prendida: ${despierta()}`;
+  $('datos').textContent = datosDe(s);
   esc.cartel(numero(total), '★'.repeat(n) || '…');
   transmite = false;
   esc.animo = n / 5;
@@ -616,10 +628,6 @@ function terminar() {
   $('estado-final').textContent = '';
   $('con-brazos').hidden = op.modo === 'canto';
   $('con-brazos').textContent = `También ${s.solo ? 'podés' : 'pueden'} levantar los brazos dos segundos para ir de nuevo.`;
-  s.gana = por.reduce((a, b) => (b.puntos > a.puntos ? b : a)).id;
-  s.fin = performance.now();
-  s.firme = 0;
-  pantalla('final');
   tabla();
   setTimeout(() => nube.traer().then(tabla), 1500);
 }

@@ -61,6 +61,11 @@ input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--oro); }
 @keyframes globo { 0% { opacity: 0; transform: translateY(16px) scale(.7); } 9% { opacity: 1; transform: none; } 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
 #salir { position: fixed; left: max(12px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 78px); padding: 7px 14px; font-size: 15px; opacity: .8; }
 
+/* Arriba del menú de canciones: quiénes juegan, con el botón para cambiar */
+.arriba { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .arriba h2 { margin: 0 auto 0 0; }
+.arriba button { font-size: 15px; padding: 6px 12px; }
+#caras { display: flex; } #caras > * { width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 2px var(--c); } #caras > * + * { margin-left: -5px; }
+
 #final { text-align: center; }
 #datos { font-size: 12px; opacity: .7; user-select: text; -webkit-user-select: text; }
 #estrellas { font-size: 44px; line-height: 1; letter-spacing: 4px; color: var(--oro); }
